@@ -5,6 +5,7 @@ import '../providers/wordwise_controller.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/word_card.dart';
 import 'categories_screen.dart';
+import 'difficulty_levels_screen.dart';
 import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
 import 'word_detail_screen.dart';
@@ -92,6 +93,17 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Difficulty Levels',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DifficultyLevelsScreen(controller: widget.controller),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.stairs_rounded),
                     ),
                     IconButton(
                       tooltip: 'Categories & Grammar',

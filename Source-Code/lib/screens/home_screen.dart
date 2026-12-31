@@ -11,6 +11,7 @@ import '../widgets/stat_tile.dart';
 import '../widgets/wordwise_logo.dart';
 import 'categories_screen.dart';
 import 'daily_vocabulary_screen.dart';
+import 'difficulty_levels_screen.dart';
 import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
 import 'practice_screen.dart';
@@ -761,6 +762,20 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 12),
+                _CompactShortcutCard(
+                  icon: Icons.stairs_rounded,
+                  color: AppColors.teal,
+                  title: 'Difficulty Levels',
+                  subtitle: 'Beginner, Intermediate & Advanced paths',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DifficultyLevelsScreen(controller: controller),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

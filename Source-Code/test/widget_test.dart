@@ -374,6 +374,34 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('Difficulty Levels screen displays Beginner, Intermediate, and Advanced paths', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Words'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Difficulty Levels'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Difficulty Levels'), findsOneWidget);
+    expect(find.text('Beginner'), findsOneWidget);
+    expect(find.text('Intermediate'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Advanced'), 200, scrollable: scrollable);
+    expect(find.text('Advanced'), findsOneWidget);
+
+    await tester.drag(scrollable, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beginner'));
+    await tester.pumpAndSettle();
+    expect(find.text('Beginner Level'), findsOneWidget);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

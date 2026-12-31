@@ -320,4 +320,17 @@ class WordWiseController extends ChangeNotifier {
     final learned = inCategory.where((w) => _progress.learnedWordIds.contains(w.id)).length;
     return learned / inCategory.length;
   }
+
+  List<VocabWord> wordsForDifficulty(DifficultyLevel level) =>
+      words.where((w) => w.difficulty == level).toList(growable: false);
+
+  int learnedCountForDifficulty(DifficultyLevel level) => words
+      .where((w) => w.difficulty == level && _progress.learnedWordIds.contains(w.id))
+      .length;
+
+  double difficultyMastery(DifficultyLevel level) {
+    final inLevel = wordsForDifficulty(level);
+    if (inLevel.isEmpty) return 0;
+    return learnedCountForDifficulty(level) / inLevel.length;
+  }
 }
