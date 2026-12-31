@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5e045a2] - 2026-12-31 11:37:00 IST
+
+- **Progression**: `e3e65ce` --> `a6064de` --> `5e045a2`
+- **Old Commit Hash**: `e3e65ce`
+- **New Commit Hash**: `5e045a2`
+- **Timestamp (IST)**: `2026-12-31 11:37:00 IST`
+- **Commit Message**: `feat(favourites): add favourite words screen, study deck shortcut, and navigation links`
+
+### Progression Summary
+Added `FavouritesScreen` with an amber gradient summary banner, segmented **Words / Pairs** view, empty states, and SnackBar removal feedback.
+Added a **Study** button on `FavouritesScreen` that launches `FlashcardsScreen` with the user's saved words, plus tap-to-open `WordDetailScreen`.
+Wired `FavouritesScreen` shortcuts into `HomeScreen` (Quick Practice Favourites card), `VocabularyScreen` (header bookmark button), and `ProgressScreen`.
+Added a widget test verifying saved words appear in `FavouritesScreen`; verified with `flutter analyze` (0 issues) and `flutter test` (13/13 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 9 request to save and manage favourite words.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [e3e65ce] - 2026-12-31 11:32:30 IST
 
 - **Progression**: `3faa165` --> `f8c7802` --> `e3e65ce`
