@@ -402,6 +402,25 @@ void main() {
     expect(find.text('Beginner Level'), findsOneWidget);
   });
 
+  testWidgets('Word search alphabetical filters sort results A-Z and Z-A', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search words, synonyms, or pairs...'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('A → Z'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alacrity'), findsOneWidget);
+
+    await tester.tap(find.text('Z → A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Versatile'), findsOneWidget);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

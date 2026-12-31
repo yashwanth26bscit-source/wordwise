@@ -20,6 +20,15 @@ enum _SearchScope {
   final String label;
 }
 
+enum _SortOrder {
+  defaultOrder('Default'),
+  aToZ('A → Z'),
+  zToA('Z → A');
+
+  const _SortOrder(this.label);
+  final String label;
+}
+
 /// Dedicated search page that searches across English vocabulary words,
 /// definitions, synonyms, antonyms, and commonly confused word pairs.
 class WordSearchScreen extends StatefulWidget {
@@ -40,6 +49,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
   late final TextEditingController _searchController;
   late String _query;
   _SearchScope _scope = _SearchScope.all;
+  _SortOrder _sortOrder = _SortOrder.defaultOrder;
   final List<String> _recentSearches = [];
 
   static const List<String> _suggestions = [
@@ -87,27 +97,38 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
   List<VocabWord> get _matchingWords {
     if (_scope == _SearchScope.confused) return const [];
     final q = _query.trim().toLowerCase();
-    return widget.controller.words.where((word) {
+    final results = widget.controller.words.where((word) {
       if (_scope == _SearchScope.saved && !widget.controller.isWordBookmarked(word.id)) {
         return false;
       }
-      if (q.isEmpty) return _scope == _SearchScope.saved;
+      if (q.isEmpty) {
+        return _scope == _SearchScope.saved || _sortOrder != _SortOrder.defaultOrder;
+      }
       return word.word.toLowerCase().contains(q) ||
           word.definition.toLowerCase().contains(q) ||
           word.category.label.toLowerCase().contains(q) ||
           word.synonyms.any((s) => s.toLowerCase().contains(q)) ||
           word.antonyms.any((a) => a.toLowerCase().contains(q));
     }).toList();
+
+    if (_sortOrder == _SortOrder.aToZ) {
+      results.sort((a, b) => a.word.toLowerCase().compareTo(b.word.toLowerCase()));
+    } else if (_sortOrder == _SortOrder.zToA) {
+      results.sort((a, b) => b.word.toLowerCase().compareTo(a.word.toLowerCase()));
+    }
+    return results;
   }
 
   List<ConfusedPair> get _matchingPairs {
     if (_scope == _SearchScope.words) return const [];
     final q = _query.trim().toLowerCase();
-    return widget.controller.pairs.where((pair) {
+    final results = widget.controller.pairs.where((pair) {
       if (_scope == _SearchScope.saved && !widget.controller.isPairBookmarked(pair.id)) {
         return false;
       }
-      if (q.isEmpty) return _scope == _SearchScope.saved;
+      if (q.isEmpty) {
+        return _scope == _SearchScope.saved || _sortOrder != _SortOrder.defaultOrder;
+      }
       return pair.title.toLowerCase().contains(q) ||
           pair.category.toLowerCase().contains(q) ||
           pair.memoryTrick.toLowerCase().contains(q) ||
@@ -117,6 +138,13 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                 item.meaning.toLowerCase().contains(q),
           );
     }).toList();
+
+    if (_sortOrder == _SortOrder.aToZ) {
+      results.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    } else if (_sortOrder == _SortOrder.zToA) {
+      results.sort((a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()));
+    }
+    return results;
   }
 
   void _showWordDetails(VocabWord word) {
@@ -135,7 +163,8 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final hasQuery = _query.trim().isNotEmpty;
-    final showDiscovery = !hasQuery && _scope != _SearchScope.saved;
+    final showDiscovery =
+        !hasQuery && _scope != _SearchScope.saved && _sortOrder == _SortOrder.defaultOrder;
 
     return AnimatedBuilder(
       animation: widget.controller,
@@ -177,16 +206,39 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
-                          children: _SearchScope.values.map((scope) {
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text(scope.label),
-                                selected: _scope == scope,
-                                onSelected: (_) => setState(() => _scope = scope),
-                              ),
-                            );
-                          }).toList(),
+                          children: [
+                            ..._SearchScope.values.map((scope) {
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text(scope.label),
+                                  selected: _scope == scope,
+                                  onSelected: (_) => setState(() => _scope = scope),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            Icon(Icons.sort_by_alpha_rounded, size: 18, color: scheme.primary),
+                            const SizedBox(width: 8),
+                            ..._SortOrder.values.map((order) {
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text(order.label),
+                                  selected: _sortOrder == order,
+                                  visualDensity: VisualDensity.compact,
+                                  onSelected: (_) => setState(() => _sortOrder = order),
+                                ),
+                              );
+                            }),
+                          ],
                         ),
                       ),
                     ],

@@ -26,6 +26,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
   WordCategory? _selectedCategory;
   DifficultyLevel? _selectedDifficulty;
   bool _savedOnly = false;
+  int _alphaSort = 0; // 0 = default, 1 = A → Z, 2 = Z → A
 
   @override
   void dispose() {
@@ -35,7 +36,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
 
   List<VocabWord> get _filteredWords {
     final q = _query.trim().toLowerCase();
-    return widget.controller.words.where((word) {
+    final results = widget.controller.words.where((word) {
       if (_selectedCategory != null && word.category != _selectedCategory) return false;
       if (_selectedDifficulty != null && word.difficulty != _selectedDifficulty) return false;
       if (_savedOnly && !widget.controller.isWordBookmarked(word.id)) return false;
@@ -44,6 +45,13 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
           word.definition.toLowerCase().contains(q) ||
           word.synonyms.any((s) => s.toLowerCase().contains(q));
     }).toList();
+
+    if (_alphaSort == 1) {
+      results.sort((a, b) => a.word.toLowerCase().compareTo(b.word.toLowerCase()));
+    } else if (_alphaSort == 2) {
+      results.sort((a, b) => b.word.toLowerCase().compareTo(a.word.toLowerCase()));
+    }
+    return results;
   }
 
   void _showWordDetails(VocabWord word) {
@@ -177,6 +185,17 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
+                      FilterChip(
+                        label: Text(switch (_alphaSort) {
+                          1 => 'A → Z',
+                          2 => 'Z → A',
+                          _ => 'Sort A–Z',
+                        }),
+                        selected: _alphaSort != 0,
+                        avatar: const Icon(Icons.sort_by_alpha_rounded, size: 16),
+                        onSelected: (_) => setState(() => _alphaSort = (_alphaSort + 1) % 3),
+                      ),
+                      const SizedBox(width: 8),
                       FilterChip(
                         label: const Text('Saved'),
                         selected: _savedOnly,
