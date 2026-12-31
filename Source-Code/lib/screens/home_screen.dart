@@ -10,6 +10,7 @@ import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
 import '../widgets/wordwise_logo.dart';
 import 'categories_screen.dart';
+import 'daily_vocabulary_screen.dart';
 import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
 import 'word_detail_screen.dart';
@@ -216,145 +217,160 @@ class HomeScreen extends StatelessWidget {
           // Hero Word of the Day Card
           FadeSlideIn(
             delayMs: 60,
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: AppColors.heroGradient,
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.indigo.withValues(alpha: isDark ? 0.36 : 0.28),
-                    blurRadius: 24,
-                    offset: const Offset(0, 12),
+            child: GestureDetector(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DailyVocabularyScreen(controller: controller),
                   ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.20),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Text(
-                          'WORD OF THE DAY',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.9,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        tooltip: isWotdBookmarked ? 'Remove bookmark' : 'Bookmark word',
-                        onPressed: () => controller.toggleWordBookmark(wotd.id),
-                        icon: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
-                          child: Icon(
-                            isWotdBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                            key: ValueKey(isWotdBookmarked),
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    wotd.word,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.6,
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  gradient: AppColors.heroGradient,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.indigo.withValues(alpha: isDark ? 0.36 : 0.28),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${wotd.pronunciation}  •  ${wotd.partOfSpeech}',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    wotd.definition,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      height: 1.45,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(
-                      '"${wotd.example}"',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        fontStyle: FontStyle.italic,
-                        fontSize: 13,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      ScaleTap(
-                        onTap: () => controller.toggleWordLearned(wotd.id),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
+                            color: Colors.white.withValues(alpha: 0.20),
+                            borderRadius: BorderRadius.circular(14),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isWotdLearned ? Icons.check_circle_rounded : Icons.auto_awesome_rounded,
-                                size: 18,
-                                color: AppColors.indigo,
-                              ),
-                              const SizedBox(width: 7),
-                              Text(
-                                isWotdLearned ? 'Learned!' : 'Mark learned',
-                                style: const TextStyle(
+                          child: Text(
+                            'WORD OF THE DAY • ${TextUtils.shortDate(DateTime.now()).toUpperCase()}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          tooltip: isWotdBookmarked ? 'Remove bookmark' : 'Bookmark word',
+                          onPressed: () => controller.toggleWordBookmark(wotd.id),
+                          icon: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                            child: Icon(
+                              isWotdBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                              key: ValueKey(isWotdBookmarked),
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      wotd.word,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.6,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${wotd.pronunciation}  •  ${wotd.partOfSpeech}',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      wotd.definition,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        '"${wotd.example}"',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          fontStyle: FontStyle.italic,
+                          fontSize: 13,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        ScaleTap(
+                          onTap: () => controller.toggleWordLearned(wotd.id),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  isWotdLearned ? Icons.check_circle_rounded : Icons.auto_awesome_rounded,
+                                  size: 18,
                                   color: AppColors.indigo,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 14,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 7),
+                                Text(
+                                  isWotdLearned ? 'Learned!' : 'Mark learned',
+                                  style: const TextStyle(
+                                    color: AppColors.indigo,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      TextButton(
-                        onPressed: () => _openFlashcards(context),
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                        const SizedBox(width: 12),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => DailyVocabularyScreen(controller: controller),
+                              ),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          child: const Text('7-day archive →'),
                         ),
-                        child: const Text('Flashcards →'),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

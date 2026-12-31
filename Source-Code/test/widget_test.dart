@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.isSignedIn, isTrue);
-    expect(find.text('WORD OF THE DAY'), findsOneWidget);
+    expect(find.textContaining('WORD OF THE DAY'), findsOneWidget);
 
     // Sign out and verify wrong password fails, then right password succeeds
     await controller.signOut();
@@ -71,7 +71,7 @@ void main() {
     await tester.tap(find.text('Log In').last);
     await tester.pumpAndSettle();
     expect(controller.isSignedIn, isTrue);
-    expect(find.text('WORD OF THE DAY'), findsOneWidget);
+    expect(find.textContaining('WORD OF THE DAY'), findsOneWidget);
   });
 
   testWidgets('WordWise shell renders 5-tab navigation and home dashboard', (tester) async {
@@ -82,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('WordWise'), findsOneWidget);
-    expect(find.text('WORD OF THE DAY'), findsOneWidget);
+    expect(find.textContaining('WORD OF THE DAY'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Words'), findsOneWidget);
     expect(find.text('Confused'), findsOneWidget);
@@ -258,6 +258,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Card 2 of ${controller.words.length}'), findsOneWidget);
     expect(controller.isWordLearned(controller.words.first.id), isTrue);
+  });
+
+  testWidgets('Daily Vocabulary screen shows today word, meaning, and 7-day archive', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    final day1 = controller.wordForDate(DateTime(2026, 12, 30));
+    final day2 = controller.wordForDate(DateTime(2026, 12, 31));
+    expect(day1.id, isNot(equals(day2.id)));
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('7-day archive →'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Daily Vocabulary'), findsOneWidget);
+    expect(find.text(controller.wordOfTheDay.word), findsOneWidget);
+    expect(find.text('MEANING'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Past 7 days'), 200, scrollable: scrollable);
+    expect(find.text('Past 7 days'), findsOneWidget);
   });
 
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {

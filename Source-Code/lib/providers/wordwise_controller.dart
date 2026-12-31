@@ -44,14 +44,25 @@ class WordWiseController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   bool get isLoaded => _isLoaded;
 
-  /// Deterministic daily featured word based on calendar day.
-  VocabWord get wordOfTheDay {
+  /// Deterministic daily featured word for a given calendar [date].
+  VocabWord wordForDate(DateTime date) {
     if (words.isEmpty) {
       throw StateError('Vocabulary list cannot be empty');
     }
-    final now = DateTime.now();
-    final daySeed = now.year * 372 + now.month * 31 + now.day;
+    final daySeed = date.year * 372 + date.month * 31 + date.day;
     return words[daySeed % words.length];
+  }
+
+  /// Deterministic daily featured word based on today's calendar date.
+  VocabWord get wordOfTheDay => wordForDate(DateTime.now());
+
+  /// Returns the previous [days] calendar days paired with their daily word.
+  List<({DateTime date, VocabWord word})> pastDailyWords({int days = 7}) {
+    final today = DateTime.now();
+    return List.generate(days, (i) {
+      final date = DateTime(today.year, today.month, today.day - (i + 1));
+      return (date: date, word: wordForDate(date));
+    });
   }
 
   /// Deterministic list of 5 daily words for the Home Dashboard carousel.
