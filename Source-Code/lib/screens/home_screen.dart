@@ -170,7 +170,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 ScaleTap(
-                  onTap: () => onNavigateTab(AppRoutes.tabProgress),
+                  onTap: () => onNavigateTab(AppRoutes.tabPractice),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
                     decoration: BoxDecoration(
@@ -482,7 +482,7 @@ class HomeScreen extends StatelessWidget {
                     label: 'Level ${progress.level} XP',
                     value: '${progress.xp}',
                     accentColor: AppColors.violet,
-                    onTap: () => onNavigateTab(AppRoutes.tabProgress),
+                    onTap: () => onNavigateTab(AppRoutes.tabPractice),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -492,7 +492,7 @@ class HomeScreen extends StatelessWidget {
                     label: 'Mastered',
                     value: '${progress.totalMastered}',
                     accentColor: AppColors.teal,
-                    onTap: () => onNavigateTab(AppRoutes.tabWords),
+                    onTap: () => onNavigateTab(AppRoutes.tabExplore),
                   ),
                 ),
               ],
@@ -610,7 +610,7 @@ class HomeScreen extends StatelessWidget {
             child: _SectionHeader(
               title: 'Recently studied',
               actionLabel: 'Browse all',
-              onAction: () => onNavigateTab(AppRoutes.tabWords),
+              onAction: () => onNavigateTab(AppRoutes.tabExplore),
             ),
           ),
           const SizedBox(height: 10),
@@ -732,7 +732,7 @@ class HomeScreen extends StatelessWidget {
                         title: 'Quick Quiz',
                         subtitle: 'Mixed XP drill',
                         gradient: AppColors.tealGradient,
-                        onTap: () => onNavigateTab(AppRoutes.tabQuiz),
+                        onTap: () => onNavigateTab(AppRoutes.tabPractice),
                       ),
                     ),
                   ],
@@ -746,7 +746,7 @@ class HomeScreen extends StatelessWidget {
                         color: AppColors.amber,
                         title: 'Confused Pairs',
                         subtitle: '${controller.pairs.length} pairs ready',
-                        onTap: () => onNavigateTab(AppRoutes.tabConfused),
+                        onTap: () => onNavigateTab(AppRoutes.tabExplore),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -833,7 +833,7 @@ class HomeScreen extends StatelessWidget {
           FadeSlideIn(
             delayMs: 360,
             child: ScaleTap(
-              onTap: () => onNavigateTab(AppRoutes.tabConfused),
+              onTap: () => onNavigateTab(AppRoutes.tabExplore),
               child: Card(
                 child: Padding(
                   padding: const EdgeInsets.all(18),

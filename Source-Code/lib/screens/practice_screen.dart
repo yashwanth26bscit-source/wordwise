@@ -293,122 +293,118 @@ class _FillInBlankActivityState extends State<_FillInBlankActivity> {
     final answered = _selected != null;
     final isCorrect = _selected == item.answer;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                'Blank ${_index + 1} of ${_items.length}',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const Spacer(),
-              Text(
-                'Score: $_score',
-                style: const TextStyle(color: AppColors.teal, fontWeight: FontWeight.w800),
-              ),
-            ],
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
+      children: [
+        Row(
+          children: [
+            Text(
+              'Blank ${_index + 1} of ${_items.length}',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const Spacer(),
+            Text(
+              'Score: $_score',
+              style: const TextStyle(color: AppColors.teal, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        AnimatedProgressBar(value: (_index + 1) / _items.length, color: AppColors.indigo),
+        const SizedBox(height: 20),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'TAP THE WORD THAT FITS',
+                  style: TextStyle(
+                    color: AppColors.indigo,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.9,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  item.sentenceWithBlank.replaceFirst(
+                    '_____',
+                    _selected ?? '_____',
+                  ),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        height: 1.4,
+                      ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Hint: ${item.hint}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          AnimatedProgressBar(value: (_index + 1) / _items.length, color: AppColors.indigo),
-          const SizedBox(height: 20),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'TAP THE WORD THAT FITS',
-                    style: TextStyle(
-                      color: AppColors.indigo,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.9,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    item.sentenceWithBlank.replaceFirst(
-                      '_____',
-                      _selected ?? '_____',
-                    ),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          height: 1.4,
-                        ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Hint: ${item.hint}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
+        ),
+        const SizedBox(height: 18),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: item.options.map((option) {
+            final selected = _selected == option;
+            final right = option == item.answer;
+            Color? bg;
+            if (answered) {
+              if (right) {
+                bg = AppColors.teal.withValues(alpha: 0.18);
+              } else if (selected) {
+                bg = scheme.errorContainer;
+              }
+            }
+            return ChoiceChip(
+              label: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                child: Text(option, style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+              selected: selected,
+              backgroundColor: bg,
+              selectedColor: bg ?? scheme.primaryContainer,
+              onSelected: (_) => _choose(option),
+            );
+          }).toList(),
+        ),
+        if (answered) ...[
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: (isCorrect ? AppColors.teal : scheme.error).withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              isCorrect
+                  ? 'Great fit! "${item.answer}" completes the sentence.'
+                  : 'The best fit is "${item.answer}".',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: isCorrect ? AppColors.teal : scheme.error,
               ),
             ),
           ),
           const SizedBox(height: 18),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: item.options.map((option) {
-              final selected = _selected == option;
-              final right = option == item.answer;
-              Color? bg;
-              if (answered) {
-                if (right) {
-                  bg = AppColors.teal.withValues(alpha: 0.18);
-                } else if (selected) {
-                  bg = scheme.errorContainer;
-                }
-              }
-              return ChoiceChip(
-                label: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  child: Text(option, style: const TextStyle(fontWeight: FontWeight.w700)),
-                ),
-                selected: selected,
-                backgroundColor: bg,
-                selectedColor: bg ?? scheme.primaryContainer,
-                onSelected: (_) => _choose(option),
-              );
-            }).toList(),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _next,
+              child: Text(_index + 1 < _items.length ? 'Next sentence' : 'Finish'),
+            ),
           ),
-          if (answered) ...[
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: (isCorrect ? AppColors.teal : scheme.error).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                isCorrect
-                    ? 'Great fit! "${item.answer}" completes the sentence.'
-                    : 'The best fit is "${item.answer}".',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: isCorrect ? AppColors.teal : scheme.error,
-                ),
-              ),
-            ),
-          ],
-          const Spacer(),
-          if (answered)
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _next,
-                child: Text(_index + 1 < _items.length ? 'Next sentence' : 'Finish'),
-              ),
-            ),
         ],
-      ),
+      ],
     );
   }
 }

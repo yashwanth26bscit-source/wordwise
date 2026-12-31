@@ -2,12 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants.dart';
 import 'providers/wordwise_controller.dart';
-import 'screens/confused_words_screen.dart';
+import 'screens/explore_screen.dart';
 import 'screens/home_screen.dart';
-import 'screens/progress_screen.dart';
-import 'screens/quiz_screen.dart';
+import 'screens/practice_hub_screen.dart';
 import 'screens/splash_screen.dart';
-import 'screens/vocabulary_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/floating_nav_bar.dart';
@@ -41,24 +39,14 @@ class _WordWiseAppState extends State<WordWiseApp> {
       label: 'Home',
     ),
     NavItemData(
-      icon: Icons.menu_book_outlined,
-      selectedIcon: Icons.menu_book_rounded,
-      label: 'Words',
+      icon: Icons.explore_outlined,
+      selectedIcon: Icons.explore_rounded,
+      label: 'Explore',
     ),
     NavItemData(
-      icon: Icons.compare_arrows_outlined,
-      selectedIcon: Icons.compare_arrows_rounded,
-      label: 'Confused',
-    ),
-    NavItemData(
-      icon: Icons.quiz_outlined,
-      selectedIcon: Icons.quiz_rounded,
-      label: 'Quiz',
-    ),
-    NavItemData(
-      icon: Icons.insights_outlined,
-      selectedIcon: Icons.insights_rounded,
-      label: 'Progress',
+      icon: Icons.fitness_center_outlined,
+      selectedIcon: Icons.fitness_center_rounded,
+      label: 'Practice',
     ),
   ];
 
@@ -90,23 +78,13 @@ class _WordWiseAppState extends State<WordWiseApp> {
           onNavigateTab: (index) => setState(() => _selectedIndex = index),
         );
       case 1:
-        return VocabularyScreen(
-          key: const ValueKey('tab_words'),
-          controller: _controller,
-        );
-      case 2:
-        return ConfusedWordsScreen(
-          key: const ValueKey('tab_confused'),
-          controller: _controller,
-        );
-      case 3:
-        return QuizScreen(
-          key: const ValueKey('tab_quiz'),
+        return ExploreScreen(
+          key: const ValueKey('tab_explore'),
           controller: _controller,
         );
       default:
-        return ProgressScreen(
-          key: const ValueKey('tab_progress'),
+        return PracticeHubScreen(
+          key: const ValueKey('tab_practice'),
           controller: _controller,
         );
     }

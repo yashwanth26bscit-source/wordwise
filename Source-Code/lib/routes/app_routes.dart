@@ -1,10 +1,8 @@
-/// Named tab indices and modal routes for WordWise.
+/// Named tab indices for WordWise's 3-tab bottom navigation bar.
 abstract final class AppRoutes {
   static const int tabHome = 0;
-  static const int tabWords = 1;
-  static const int tabConfused = 2;
-  static const int tabQuiz = 3;
-  static const int tabProgress = 4;
+  static const int tabExplore = 1;
+  static const int tabPractice = 2;
 
   static const String flashcards = '/flashcards';
 }

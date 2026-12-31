@@ -41,7 +41,6 @@ void main() {
 
     expect(find.text('Welcome back'), findsOneWidget);
 
-    // Switch to Register and create an account
     await tester.tap(find.text('Register'));
     await tester.pumpAndSettle();
 
@@ -55,7 +54,6 @@ void main() {
     expect(controller.isSignedIn, isTrue);
     expect(find.textContaining('WORD OF THE DAY'), findsOneWidget);
 
-    // Sign out and verify wrong password fails, then right password succeeds
     await controller.signOut();
     await tester.pumpAndSettle();
 
@@ -75,7 +73,7 @@ void main() {
     expect(find.textContaining('WORD OF THE DAY'), findsOneWidget);
   });
 
-  testWidgets('WordWise shell renders 5-tab navigation and home dashboard', (tester) async {
+  testWidgets('WordWise shell renders 3-tab bottom navigation: Home, Explore, Practice', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();
 
@@ -85,10 +83,8 @@ void main() {
     expect(find.text('WordWise'), findsOneWidget);
     expect(find.textContaining('WORD OF THE DAY'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Words'), findsOneWidget);
-    expect(find.text('Confused'), findsOneWidget);
-    expect(find.text('Quiz'), findsOneWidget);
-    expect(find.text('Progress'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
+    expect(find.text('Practice'), findsOneWidget);
   });
 
   testWidgets('Home dashboard displays daily words and updates recently studied', (tester) async {
@@ -136,7 +132,7 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Words'));
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(controller.words.first.word));
@@ -165,9 +161,8 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
-    // Bookmark the first word via controller and navigate to Favourites from Vocabulary
     await controller.toggleWordBookmark(targetWord.id);
-    await tester.tap(find.text('Words'));
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Favourite Words'));
@@ -185,7 +180,7 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Words'));
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Simple:'), findsWidgets);
@@ -208,20 +203,22 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Quiz'));
+    await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();
 
     expect(find.text('Quiz Arena'), findsOneWidget);
+    final quizScroll = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Grammar Essentials'), 200, scrollable: quizScroll);
     expect(find.text('Grammar Essentials'), findsOneWidget);
+    await tester.drag(quizScroll, const Offset(0, 600));
+    await tester.pumpAndSettle();
 
-    // Select 5 questions and start Vocabulary Drill
     await tester.tap(find.text('5 Qs'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Vocabulary Drill'));
     await tester.pumpAndSettle();
 
-    // Answer all 5 multiple-choice questions
     for (var i = 0; i < 5; i++) {
       expect(find.text('${i + 1}/5'), findsOneWidget);
       await tester.tap(find.text('A'));
@@ -244,7 +241,7 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Words'));
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Study'));
@@ -293,28 +290,30 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Quiz'));
+    await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();
 
-    final scrollable = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(find.text('Practice Lab'), 200, scrollable: scrollable);
-    await tester.tap(find.text('Practice Lab'));
+    await tester.tap(find.text('Lab'));
     await tester.pumpAndSettle();
 
     expect(find.text('Fill in the Blank'), findsOneWidget);
     expect(find.text('Word–Meaning Matching'), findsOneWidget);
+    final labScroll = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Synonym & Antonym Sprint'), 200, scrollable: labScroll);
     expect(find.text('Synonym & Antonym Sprint'), findsOneWidget);
+    await tester.drag(labScroll, const Offset(0, 600));
+    await tester.pumpAndSettle();
 
-    // Open Fill in the Blank and answer the first sentence
     await tester.tap(find.text('Fill in the Blank'));
     await tester.pumpAndSettle();
     expect(find.text('TAP THE WORD THAT FITS'), findsOneWidget);
 
     await tester.tap(find.byType(ChoiceChip).first);
     await tester.pumpAndSettle();
+    final fillScroll = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Next sentence'), 200, scrollable: fillScroll);
     expect(find.text('Next sentence'), findsOneWidget);
 
-    // Return to Practice Lab and open Word Matching
     await tester.tap(find.byTooltip('All activities'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Word–Meaning Matching'));
@@ -331,16 +330,19 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
 
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Overall Learning Progress'), 200, scrollable: scrollable);
     expect(find.text('Overall Learning Progress'), findsOneWidget);
     expect(find.text('Total Words'), findsOneWidget);
     expect(find.text('Learned'), findsOneWidget);
     expect(find.text('Remaining'), findsOneWidget);
     expect(find.text('${controller.words.length}'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).last;
     await tester.scrollUntilVisible(find.text('Quiz scores & history'), 200, scrollable: scrollable);
     expect(find.text('Quiz scores & history'), findsOneWidget);
     expect(find.text('Quizzes'), findsOneWidget);
@@ -356,7 +358,7 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Words'));
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(controller.words.first.word));
@@ -381,7 +383,7 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Words'));
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Difficulty Levels'));
@@ -458,6 +460,8 @@ void main() {
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
 
@@ -509,14 +513,14 @@ void main() {
     expect(find.text('Maya K. Patel'), findsOneWidget);
   });
 
-  testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
+  testWidgets('Navigating Home, Explore, and Practice tabs displays all sections', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();
 
     await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Words'));
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
     expect(find.text('Vocabulary'), findsOneWidget);
 
@@ -524,12 +528,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Confused Words'), findsOneWidget);
 
-    await tester.tap(find.text('Quiz'));
+    await tester.tap(find.text('Topics'));
+    await tester.pumpAndSettle();
+    expect(find.text('Word Search'), findsOneWidget);
+
+    await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();
     expect(find.text('Quiz Arena'), findsOneWidget);
 
+    await tester.tap(find.text('Lab'));
+    await tester.pumpAndSettle();
+    expect(find.text('Practice Lab'), findsOneWidget);
+
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
+    final progressScroll = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Category mastery'), 200, scrollable: progressScroll);
     expect(find.text('Category mastery'), findsOneWidget);
   });
 }
