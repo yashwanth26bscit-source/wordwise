@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [24dfb54] - 2026-12-31 11:57:00 IST
+
+- **Progression**: `8792986` --> `2d13c14` --> `24dfb54`
+- **Old Commit Hash**: `8792986`
+- **New Commit Hash**: `24dfb54`
+- **Timestamp (IST)**: `2026-12-31 11:57:00 IST`
+- **Commit Message**: `feat(daily): add daily vocabulary screen with date rotation and 7-day archive`
+
+### Progression Summary
+Added `wordForDate(DateTime)` and `pastDailyWords({int days = 7})` to `WordWiseController` so each calendar day deterministically rotates to a new English vocabulary word.
+Built `DailyVocabularyScreen` featuring today's date-badged word hero card, formal meaning, example sentence, "In simple words" & memory tip card, and a 7-day archive.
+Wired `DailyVocabularyScreen` into `HomeScreen`'s Word of the Day hero card with a **7-day archive →** action.
+Added a widget test verifying daily date rotation, meaning display, and the 7-day archive; verified with `flutter analyze` (0 issues) and `flutter test` (18/18 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 13 request for a daily vocabulary feature showing one new English word every day with its meaning.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [8792986] - 2026-12-31 11:52:00 IST
 
 - **Progression**: `47e1900` --> `913163e` --> `8792986`
