@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [052c95f] - 2026-12-31 12:48:15 IST
+
+- **Progression**: `017e80f` --> `3d43be0` --> `052c95f`
+- **Old Commit Hash**: `017e80f`
+- **New Commit Hash**: `052c95f`
+- **Timestamp (IST)**: `2026-12-31 12:48:15 IST`
+- **Commit Message**: `feat(cloud): add Supabase schema, cloud sync service, and offline-first fallback`
+
+### Progression Summary
+Added `http` (`^1.7.0`), `CloudConfig` (reading `SUPABASE_URL` and `SUPABASE_ANON_KEY` via `--dart-define`), and `supabase/schema.sql` with RLS policies for `profiles`, `user_progress`, `quiz_results`, and `learning_reminders`.
+Built `CloudSyncService` with an abstract `CloudBackend` adapter, `SupabaseCloudBackend` PostgREST client, and safe offline-first fallback when credentials are not configured.
+Created `CloudSyncScreen` showing connection status, synced tables, **Sync now** button, and setup instructions, and wired it into `WordWiseController` and `ProgressScreen`.
+Added unit and widget tests (`cloud_sync_service_test.dart`, `widget_test.dart`); verified with `flutter analyze` (0 issues) and `flutter test` (all 27 tests passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 21 request for cloud database integration (Supabase) with offline-first support.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [017e80f] - 2026-12-31 12:37:35 IST
 
 - **Progression**: `e451107` --> `52d1508` --> `017e80f`
