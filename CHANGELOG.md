@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5e17865] - 2026-12-31 12:03:00 IST
+
+- **Progression**: `24dfb54` --> `2f01eac` --> `5e17865`
+- **Old Commit Hash**: `24dfb54`
+- **New Commit Hash**: `5e17865`
+- **Timestamp (IST)**: `2026-12-31 12:03:00 IST`
+- **Commit Message**: `feat(practice): add fill-in-the-blank, word matching, and synonym sprint activities`
+
+### Progression Summary
+Created `PracticeScreen` with three hands-on practice activities: **Fill in the Blank**, **Word–Meaning Matching**, and **Synonym & Antonym Sprint**, each with animated progress bars and completion summaries.
+Built the 2-column matching board pairing 5 vocabulary words with shuffled definitions, and the 6-sentence fill-in-the-blank drill with simple-meaning hints.
+Wired **Practice Lab** shortcuts into `HomeScreen` and `QuizScreen` for quick access.
+Added a widget test covering Practice Lab navigation and activities; verified with `flutter analyze` (0 issues) and `flutter test` (19/19 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 14 request for interactive practice activities (fill in the blank, matching, and more).
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [24dfb54] - 2026-12-31 11:57:00 IST
 
 - **Progression**: `8792986` --> `2d13c14` --> `24dfb54`
