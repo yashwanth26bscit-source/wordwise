@@ -4,6 +4,7 @@ import '../providers/wordwise_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 import '../widgets/animated_widgets.dart';
+import '../widgets/pronunciation_bar.dart';
 import 'word_detail_screen.dart';
 
 /// Dedicated Daily Vocabulary screen showcasing today's new English word,
@@ -118,6 +119,11 @@ class DailyVocabularyScreen extends StatelessWidget {
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
+                        ),
+                        const SizedBox(height: 14),
+                        PronunciationBar(
+                          word: word.word,
+                          inverted: true,
                         ),
                         const SizedBox(height: 16),
                         const Text(

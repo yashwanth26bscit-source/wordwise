@@ -145,9 +145,11 @@ void main() {
     expect(find.text('Word Details'), findsOneWidget);
     expect(find.text('MEANING'), findsOneWidget);
     expect(find.text('In simple words'), findsOneWidget);
-    expect(find.text('EXAMPLE IN CONTEXT'), findsOneWidget);
 
     final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('EXAMPLE IN CONTEXT'), 200, scrollable: scrollable);
+    expect(find.text('EXAMPLE IN CONTEXT'), findsOneWidget);
+
     await tester.scrollUntilVisible(find.text('SYNONYMS'), 200, scrollable: scrollable);
     expect(find.text('SYNONYMS'), findsOneWidget);
 
@@ -345,6 +347,31 @@ void main() {
     expect(find.text('Best Score'), findsOneWidget);
     expect(find.text('Avg Score'), findsOneWidget);
     expect(find.text('80%'), findsWidgets);
+  });
+
+  testWidgets('Audio pronunciation Play and Replay buttons appear and work on WordDetailScreen', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Words'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(controller.words.first.word));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Play'), findsOneWidget);
+    expect(find.text('Replay'), findsOneWidget);
+
+    await tester.tap(find.text('Play'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Replay'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {

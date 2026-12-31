@@ -4,6 +4,7 @@ import '../models/vocab_word.dart';
 import '../providers/wordwise_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_widgets.dart';
+import '../widgets/pronunciation_bar.dart';
 
 /// Rich dictionary-style page displaying a word's meaning, simple definition,
 /// highlighted usage example, synonyms, antonyms, memory tip, and quick navigation.
@@ -162,6 +163,12 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                 ),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: 16),
+                          PronunciationBar(
+                            word: word.word,
+                            phonetic: word.pronunciation,
+                            inverted: true,
                           ),
                         ],
                       ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/vocab_word.dart';
+import '../services/pronunciation_service.dart';
 import '../theme/app_theme.dart';
 import 'animated_widgets.dart';
 
@@ -96,6 +97,15 @@ class WordCard extends StatelessWidget {
                             ),
                       ),
                     ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Pronounce word',
+                  onPressed: () => PronunciationService.instance.speak(word.word),
+                  icon: const Icon(
+                    Icons.volume_up_rounded,
+                    color: AppColors.indigo,
+                    size: 21,
                   ),
                 ),
                 IconButton(
