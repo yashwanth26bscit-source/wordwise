@@ -175,6 +175,29 @@ void main() {
     expect(find.text(targetWord.word), findsOneWidget);
   });
 
+  testWidgets('Categories & Grammar screen shows vocabulary categories, simple definitions, and grammar rules', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Words'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Simple:'), findsWidgets);
+
+    await tester.tap(find.byTooltip('Categories & Grammar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Categories & Grammar'), findsOneWidget);
+    expect(find.text('Academic'), findsOneWidget);
+
+    await tester.tap(find.text('Grammar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Subject–Verb Agreement'), findsOneWidget);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

@@ -9,6 +9,7 @@ import '../utils/text_utils.dart';
 import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
 import '../widgets/wordwise_logo.dart';
+import 'categories_screen.dart';
 import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
 import 'word_detail_screen.dart';
@@ -707,6 +708,20 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 12),
+                _CompactShortcutCard(
+                  icon: Icons.category_rounded,
+                  color: AppColors.indigo,
+                  title: 'Categories & Grammar',
+                  subtitle: 'Topic word lists, simple meanings & 8 grammar rules',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CategoriesScreen(controller: controller),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

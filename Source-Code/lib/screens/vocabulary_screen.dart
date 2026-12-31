@@ -4,6 +4,7 @@ import '../models/vocab_word.dart';
 import '../providers/wordwise_controller.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/word_card.dart';
+import 'categories_screen.dart';
 import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
 import 'word_detail_screen.dart';
@@ -91,6 +92,17 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Categories & Grammar',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => CategoriesScreen(controller: widget.controller),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.category_outlined),
                     ),
                     IconButton(
                       tooltip: 'Favourite Words',

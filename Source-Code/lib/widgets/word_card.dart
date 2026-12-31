@@ -118,7 +118,23 @@ class WordCard extends StatelessWidget {
               word.definition,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: AppColors.teal.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                'Simple: ${word.simpleMeaning}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.teal,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Row(
               children: [
                 _TagChip(label: word.difficulty.label, color: difficultyColor),
