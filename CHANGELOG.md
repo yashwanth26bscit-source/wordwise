@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a68c5fe] - 2026-12-31 12:13:45 IST
+
+- **Progression**: `bb325d6` --> `d42105f` --> `a68c5fe`
+- **Old Commit Hash**: `bb325d6`
+- **New Commit Hash**: `a68c5fe`
+- **Timestamp (IST)**: `2026-12-31 12:13:45 IST`
+- **Commit Message**: `feat(audio): add TTS pronunciation service with Play and Replay controls`
+
+### Progression Summary
+Added `flutter_tts` (`^4.2.5`) and created `PronunciationService` supporting normal-speed `speak()`, slower `replay()`, `stop()`, speaking-state notifications, and safe fallback in tests.
+Built the reusable `PronunciationBar` widget with **Play** and **Replay** buttons and animated equalizer feedback for both light and gradient hero surfaces.
+Integrated audio pronunciation into `WordDetailScreen`, `DailyVocabularyScreen`, `FlashcardsScreen` (with overflow-safe centered scrolling), and `WordCard`.
+Added a widget test verifying Play and Replay buttons on `WordDetailScreen`; verified with `flutter analyze` (0 issues) and `flutter test` (21/21 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 16 request for audio pronunciation with Play and Replay buttons.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [bb325d6] - 2026-12-31 12:07:00 IST
 
 - **Progression**: `5e17865` --> `afda13a` --> `bb325d6`
