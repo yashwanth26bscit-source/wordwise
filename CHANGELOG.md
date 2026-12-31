@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fbc5c41] - 2026-12-31 11:23:30 IST
+
+- **Progression**: `8838175` --> `79cd57d` --> `fbc5c41`
+- **Old Commit Hash**: `8838175`
+- **New Commit Hash**: `fbc5c41`
+- **Timestamp (IST)**: `2026-12-31 11:23:30 IST`
+- **Commit Message**: `feat(home): add daily words carousel, recently studied tracking, and quick practice grid`
+
+### Progression Summary
+Added persisted `recentlyStudiedWordIds` tracking in `UserProgress`, `StorageService`, and `WordWiseController`, along with a deterministic 5-word `dailyWords` list.
+Upgraded `HomeScreen` with a horizontal **Daily Words** carousel, quick word detail bottom sheet, **Recently Studied** horizontal row, and a 2×2 **Quick Practice** grid (Flashcards, Quiz, Confused Pairs, Saved Words).
+Wired `markWordViewed` into `VocabularyScreen` and `HomeScreen` so viewed and learned words automatically appear under **Recently Studied**.
+Added a widget test verifying `Daily words` and `Recently studied`; verified with `flutter analyze` (0 issues) and `flutter test test/widget_test.dart` (5/5 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 6 request for an upgraded Home Dashboard with daily words, recently studied items, and quick actions.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [8838175] - 2026-12-31 11:09:30 IST
 
 - **Progression**: `2853adc` --> `b8d058b` --> `8838175`
