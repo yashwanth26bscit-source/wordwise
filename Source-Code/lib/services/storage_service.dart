@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants.dart';
 import '../models/quiz_question.dart';
+import '../models/user_profile.dart';
 import '../models/user_progress.dart';
 import '../utils/text_utils.dart';
 
@@ -77,6 +78,27 @@ class StorageService {
   Future<void> saveThemeMode(ThemeMode mode) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(AppConstants.keyThemeMode, mode.name);
+  }
+
+  Future<UserProfile?> loadUserProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(AppConstants.keyUserProfile);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return UserProfile.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveUserProfile(UserProfile profile) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(AppConstants.keyUserProfile, jsonEncode(profile.toJson()));
+  }
+
+  Future<void> clearUserProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(AppConstants.keyUserProfile);
   }
 
   Future<void> clearProgress() async {

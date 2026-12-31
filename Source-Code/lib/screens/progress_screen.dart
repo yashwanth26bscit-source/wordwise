@@ -72,6 +72,47 @@ class ProgressScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
+          // Account / Profile Card
+          if (controller.currentUser != null) ...[
+            FadeSlideIn(
+              delayMs: 30,
+              child: Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  leading: CircleAvatar(
+                    radius: 22,
+                    backgroundColor: AppColors.indigo.withValues(alpha: 0.14),
+                    child: Text(
+                      controller.currentUser!.initial,
+                      style: const TextStyle(
+                        color: AppColors.indigo,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    controller.currentUser!.name,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: Text(
+                    controller.currentUser!.isGuest
+                        ? 'Guest mode • Tap Sign out to log in'
+                        : controller.currentUser!.email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: TextButton.icon(
+                    onPressed: () => controller.signOut(),
+                    icon: const Icon(Icons.logout_rounded, size: 18),
+                    label: Text(controller.currentUser!.isGuest ? 'Sign in' : 'Log out'),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
+
           // Gradient XP Banner Card
           FadeSlideIn(
             delayMs: 60,

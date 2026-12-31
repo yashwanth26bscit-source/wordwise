@@ -8,6 +8,7 @@ import 'screens/progress_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/vocabulary_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/floating_nav_bar.dart';
 
@@ -16,10 +17,12 @@ class WordWiseApp extends StatefulWidget {
     super.key,
     this.controller,
     this.showSplash = true,
+    this.showWelcome = true,
   });
 
   final WordWiseController? controller;
   final bool showSplash;
+  final bool showWelcome;
 
   @override
   State<WordWiseApp> createState() => _WordWiseAppState();
@@ -109,6 +112,46 @@ class _WordWiseAppState extends State<WordWiseApp> {
     }
   }
 
+  Widget _buildHomeBody() {
+    if (_showingSplash) {
+      return SplashScreen(
+        key: const ValueKey('splash_screen'),
+        onFinished: () => setState(() => _showingSplash = false),
+      );
+    }
+    if (widget.showWelcome && !_controller.isSignedIn) {
+      return WelcomeScreen(
+        key: const ValueKey('welcome_screen'),
+        controller: _controller,
+      );
+    }
+    return Scaffold(
+      key: const ValueKey('main_shell'),
+      extendBody: true,
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 260),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          final offset = Tween<Offset>(
+            begin: const Offset(0, 0.03),
+            end: Offset.zero,
+          ).animate(animation);
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(position: offset, child: child),
+          );
+        },
+        child: _buildActiveScreen(),
+      ),
+      bottomNavigationBar: FloatingNavBar(
+        selectedIndex: _selectedIndex,
+        items: _navItems,
+        onSelected: (index) => setState(() => _selectedIndex = index),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -124,36 +167,7 @@ class _WordWiseAppState extends State<WordWiseApp> {
             duration: const Duration(milliseconds: 380),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
-            child: _showingSplash
-                ? SplashScreen(
-                    key: const ValueKey('splash_screen'),
-                    onFinished: () => setState(() => _showingSplash = false),
-                  )
-                : Scaffold(
-                    key: const ValueKey('main_shell'),
-                    extendBody: true,
-                    body: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 260),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      transitionBuilder: (child, animation) {
-                        final offset = Tween<Offset>(
-                          begin: const Offset(0, 0.03),
-                          end: Offset.zero,
-                        ).animate(animation);
-                        return FadeTransition(
-                          opacity: animation,
-                          child: SlideTransition(position: offset, child: child),
-                        );
-                      },
-                      child: _buildActiveScreen(),
-                    ),
-                    bottomNavigationBar: FloatingNavBar(
-                      selectedIndex: _selectedIndex,
-                      items: _navItems,
-                      onSelected: (index) => setState(() => _selectedIndex = index),
-                    ),
-                  ),
+            child: _buildHomeBody(),
           ),
         );
       },

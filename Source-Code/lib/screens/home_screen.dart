@@ -65,7 +65,9 @@ class HomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        TextUtils.greetingForHour(DateTime.now().hour),
+                        controller.currentUser != null && !controller.currentUser!.isGuest
+                            ? '${TextUtils.greetingForHour(DateTime.now().hour)}, ${controller.currentUser!.firstName}'
+                            : TextUtils.greetingForHour(DateTime.now().hour),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: scheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,

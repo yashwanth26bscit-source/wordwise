@@ -10,11 +10,11 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Splash screen displays logo and transitions to home on tap', (tester) async {
+  testWidgets('Splash screen displays logo and transitions to Welcome screen on tap', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();
 
-    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: true));
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: true, showWelcome: true));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('WordWise'), findsOneWidget);
@@ -23,6 +23,32 @@ void main() {
     await tester.tap(find.text('WordWise'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Build a sharper vocabulary, every day.'), findsOneWidget);
+    expect(find.text('Log In or Sign Up'), findsOneWidget);
+  });
+
+  testWidgets('Welcome login bottom sheet validates and signs user into Home', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: true));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Log In or Sign Up'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    await tester.tap(find.text('Log In').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid email address'), findsOneWidget);
+
+    await tester.enterText(find.bySemanticsLabel('Email address'), 'alex@wordwise.app');
+    await tester.enterText(find.bySemanticsLabel('Password'), 'secret123');
+    await tester.tap(find.text('Log In').last);
+    await tester.pumpAndSettle();
+
+    expect(controller.isSignedIn, isTrue);
     expect(find.text('WORD OF THE DAY'), findsOneWidget);
   });
 
@@ -30,7 +56,7 @@ void main() {
     final controller = WordWiseController();
     await controller.initialize();
 
-    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false));
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
     expect(find.text('WordWise'), findsOneWidget);
@@ -46,7 +72,7 @@ void main() {
     final controller = WordWiseController();
     await controller.initialize();
 
-    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false));
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Words'));

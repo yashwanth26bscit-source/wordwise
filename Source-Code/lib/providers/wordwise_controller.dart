@@ -5,6 +5,7 @@ import '../data/confused_data.dart';
 import '../data/vocab_data.dart';
 import '../models/confused_pair.dart';
 import '../models/quiz_question.dart';
+import '../models/user_profile.dart';
 import '../models/user_progress.dart';
 import '../models/vocab_word.dart';
 import '../services/quiz_generator.dart';
@@ -28,10 +29,13 @@ class WordWiseController extends ChangeNotifier {
   final List<ConfusedPair> pairs;
 
   UserProgress _progress = const UserProgress();
+  UserProfile? _currentUser;
   ThemeMode _themeMode = ThemeMode.system;
   bool _isLoaded = false;
 
   UserProgress get progress => _progress;
+  UserProfile? get currentUser => _currentUser;
+  bool get isSignedIn => _currentUser != null;
   ThemeMode get themeMode => _themeMode;
   bool get isLoaded => _isLoaded;
 
@@ -54,9 +58,51 @@ class WordWiseController extends ChangeNotifier {
 
   Future<void> initialize() async {
     _progress = await _storage.loadProgress();
+    _currentUser = await _storage.loadUserProfile();
     _themeMode = await _storage.loadThemeMode();
     _isLoaded = true;
     notifyListeners();
+  }
+
+  Future<void> signIn({
+    required String email,
+    String? name,
+  }) async {
+    final cleanedEmail = email.trim();
+    final derivedName = (name != null && name.trim().isNotEmpty)
+        ? name.trim()
+        : cleanedEmail.split('@').first.replaceAll(RegExp(r'[._-]+'), ' ');
+    final formattedName = derivedName.isEmpty
+        ? 'Learner'
+        : derivedName[0].toUpperCase() + derivedName.substring(1);
+
+    final profile = UserProfile(
+      name: formattedName,
+      email: cleanedEmail,
+      isGuest: false,
+      signedInAt: DateTime.now(),
+    );
+    _currentUser = profile;
+    notifyListeners();
+    await _storage.saveUserProfile(profile);
+  }
+
+  Future<void> continueAsGuest() async {
+    final profile = UserProfile(
+      name: 'Guest Learner',
+      email: 'Offline guest session',
+      isGuest: true,
+      signedInAt: DateTime.now(),
+    );
+    _currentUser = profile;
+    notifyListeners();
+    await _storage.saveUserProfile(profile);
+  }
+
+  Future<void> signOut() async {
+    _currentUser = null;
+    notifyListeners();
+    await _storage.clearUserProfile();
   }
 
   bool isWordLearned(String wordId) => _progress.learnedWordIds.contains(wordId);
