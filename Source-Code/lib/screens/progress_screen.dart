@@ -9,6 +9,7 @@ import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
 import 'cloud_sync_screen.dart';
 import 'favourites_screen.dart';
+import 'profile_screen.dart';
 import 'reminders_screen.dart';
 
 class ProgressScreen extends StatelessWidget {
@@ -82,6 +83,13 @@ class ProgressScreen extends StatelessWidget {
               child: Card(
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProfileScreen(controller: controller),
+                      ),
+                    );
+                  },
                   leading: CircleAvatar(
                     radius: 22,
                     backgroundColor: AppColors.indigo.withValues(alpha: 0.14),

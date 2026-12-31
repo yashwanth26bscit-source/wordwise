@@ -195,6 +195,27 @@ class WordWiseController extends ChangeNotifier {
     await _storage.clearUserProfile();
   }
 
+  Future<void> updateProfileName(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.length < 2) return;
+    final base = _currentUser ??
+        UserProfile(
+          name: trimmed,
+          email: 'Offline guest session',
+          isGuest: true,
+          signedInAt: DateTime.now(),
+        );
+    final updated = UserProfile(
+      name: trimmed,
+      email: base.email,
+      isGuest: base.isGuest,
+      signedInAt: base.signedInAt,
+    );
+    _currentUser = updated;
+    notifyListeners();
+    await _storage.saveUserProfile(updated);
+  }
+
   bool isWordLearned(String wordId) => _progress.learnedWordIds.contains(wordId);
   bool isWordBookmarked(String wordId) => _progress.bookmarkedWordIds.contains(wordId);
   bool isPairMastered(String pairId) => _progress.masteredPairIds.contains(pairId);

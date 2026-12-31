@@ -15,6 +15,7 @@ import 'difficulty_levels_screen.dart';
 import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
 import 'practice_screen.dart';
+import 'profile_screen.dart';
 import 'reminders_screen.dart';
 import 'word_detail_screen.dart';
 import 'word_search_screen.dart';
@@ -127,6 +128,28 @@ class HomeScreen extends StatelessWidget {
                             ),
                       ),
                     ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'My Profile',
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProfileScreen(controller: controller),
+                      ),
+                    );
+                  },
+                  icon: CircleAvatar(
+                    radius: 14,
+                    backgroundColor: AppColors.indigo.withValues(alpha: 0.14),
+                    child: Text(
+                      controller.currentUser?.initial ?? 'G',
+                      style: const TextStyle(
+                        color: AppColors.indigo,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                   ),
                 ),
                 IconButton(

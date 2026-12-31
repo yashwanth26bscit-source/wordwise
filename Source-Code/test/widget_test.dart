@@ -478,6 +478,37 @@ void main() {
     expect(find.textContaining('Saved locally'), findsWidgets);
   });
 
+  testWidgets('Profile screen displays username, email, learning statistics, and edits username', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+    await controller.registerWithEmail(
+      name: 'Maya Patel',
+      email: 'maya@wordwise.app',
+      password: 'password123',
+    );
+    await controller.toggleWordLearned(controller.words.first.id);
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('My Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Profile'), findsOneWidget);
+    expect(find.text('Maya Patel'), findsOneWidget);
+    expect(find.text('maya@wordwise.app'), findsOneWidget);
+    expect(find.text('Learning statistics'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit username'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Maya K. Patel');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(controller.currentUser?.name, 'Maya K. Patel');
+    expect(find.text('Maya K. Patel'), findsOneWidget);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();
