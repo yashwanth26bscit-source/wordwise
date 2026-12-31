@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8792986] - 2026-12-31 11:52:00 IST
+
+- **Progression**: `47e1900` --> `913163e` --> `8792986`
+- **Old Commit Hash**: `47e1900`
+- **New Commit Hash**: `8792986`
+- **Timestamp (IST)**: `2026-12-31 11:52:00 IST`
+- **Commit Message**: `feat(flashcards): add interactive swipe, flip controls, and session review summary`
+
+### Progression Summary
+Upgraded `FlashcardsScreen` with horizontal swipe gestures (swipe left to advance/master, swipe right to go back), explicit Previous/Flip/Next controls, and an in-deck bookmark button.
+Added **Simple:** definitions to the flashcard back alongside formal definition, example, memory tip, and synonyms.
+Implemented **Still learning** vs. **Got it!** session tracking with an end-of-deck `Session Complete` summary ring and a **Review flagged card(s)** mode.
+Added a widget test for interactive flashcards; verified with `flutter analyze` (0 issues) and `flutter test` (17/17 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's interactive flashcard learning request with forward/back controls, flipping, and session review.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [47e1900] - 2026-12-31 11:48:00 IST
 
 - **Progression**: `9f26beb` --> `3f9a4f2` --> `47e1900`
