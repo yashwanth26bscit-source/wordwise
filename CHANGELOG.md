@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [71b3ecf] - 2026-12-31 11:03:00 IST
+
+- **Progression**: `4366623` --> `46f7dab` --> `71b3ecf`
+- **Old Commit Hash**: `4366623`
+- **New Commit Hash**: `71b3ecf`
+- **Timestamp (IST)**: `2026-12-31 11:03:00 IST`
+- **Commit Message**: `feat(splash): add animated splash screen with custom WordWise logo`
+
+### Progression Summary
+Added the reusable `WordWiseLogo` brand emblem with an open-book icon, golden spark badge, and soft glow shadow supporting both gradient and inverted modes.
+Created the animated `SplashScreen` with sequenced logo scale-in, wordmark slide-up, tagline fade-in, feature pills, ambient glow orbs, loading bar, and tap-to-skip support.
+Wired `SplashScreen` into `WordWiseApp` with a smooth `AnimatedSwitcher` transition and reused `WordWiseLogo` in the Home screen header.
+Added a splash screen widget test and verified with `flutter analyze` (0 issues) and `flutter test` (6/6 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the newest log file in `setup/keylogger/Windows/logs/`.
+No newer keylogger session file was written after `10:46:35`, so it reflects the earlier Prompt 1 and Prompt 2 setup/UI requests.
+This commit implements the user's Prompt 3 request for a splash screen with a custom WordWise logo page and animated startup flow.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [4366623] - 2026-12-31 11:00:00 IST
 
 - **Progression**: `0825109` --> `31ccf02` --> `4366623`
