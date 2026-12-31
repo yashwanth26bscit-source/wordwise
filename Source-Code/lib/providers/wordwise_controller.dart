@@ -1,0 +1,213 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/constants.dart';
+import '../data/confused_data.dart';
+import '../data/vocab_data.dart';
+import '../models/confused_pair.dart';
+import '../models/quiz_question.dart';
+import '../models/user_progress.dart';
+import '../models/vocab_word.dart';
+import '../services/quiz_generator.dart';
+import '../services/storage_service.dart';
+import '../utils/text_utils.dart';
+
+class WordWiseController extends ChangeNotifier {
+  WordWiseController({
+    StorageService? storage,
+    QuizGenerator? quizGenerator,
+    List<VocabWord>? words,
+    List<ConfusedPair>? pairs,
+  })  : _storage = storage ?? StorageService(),
+        _quizGenerator = quizGenerator ?? QuizGenerator(),
+        words = words ?? kVocabWords,
+        pairs = pairs ?? kConfusedPairs;
+
+  final StorageService _storage;
+  final QuizGenerator _quizGenerator;
+  final List<VocabWord> words;
+  final List<ConfusedPair> pairs;
+
+  UserProgress _progress = const UserProgress();
+  ThemeMode _themeMode = ThemeMode.system;
+  bool _isLoaded = false;
+
+  UserProgress get progress => _progress;
+  ThemeMode get themeMode => _themeMode;
+  bool get isLoaded => _isLoaded;
+
+  /// Deterministic daily featured word based on calendar day.
+  VocabWord get wordOfTheDay {
+    if (words.isEmpty) {
+      throw StateError('Vocabulary list cannot be empty');
+    }
+    final now = DateTime.now();
+    final daySeed = now.year * 372 + now.month * 31 + now.day;
+    return words[daySeed % words.length];
+  }
+
+  /// Deterministic featured confused pair based on calendar day.
+  ConfusedPair get pairOfTheDay {
+    final now = DateTime.now();
+    final daySeed = now.year * 372 + now.month * 31 + now.day;
+    return pairs[daySeed % pairs.length];
+  }
+
+  Future<void> initialize() async {
+    _progress = await _storage.loadProgress();
+    _themeMode = await _storage.loadThemeMode();
+    _isLoaded = true;
+    notifyListeners();
+  }
+
+  bool isWordLearned(String wordId) => _progress.learnedWordIds.contains(wordId);
+  bool isWordBookmarked(String wordId) => _progress.bookmarkedWordIds.contains(wordId);
+  bool isPairMastered(String pairId) => _progress.masteredPairIds.contains(pairId);
+  bool isPairBookmarked(String pairId) => _progress.bookmarkedPairIds.contains(pairId);
+
+  List<VocabWord> get bookmarkedWords =>
+      words.where((w) => _progress.bookmarkedWordIds.contains(w.id)).toList(growable: false);
+
+  List<ConfusedPair> get bookmarkedPairs =>
+      pairs.where((p) => _progress.bookmarkedPairIds.contains(p.id)).toList(growable: false);
+
+  Future<void> toggleWordLearned(String wordId) async {
+    final learned = Set<String>.from(_progress.learnedWordIds);
+    final adding = !learned.contains(wordId);
+    if (adding) {
+      learned.add(wordId);
+      _progress = _recordStudyAction(
+        _progress.copyWith(
+          learnedWordIds: learned,
+          xp: _progress.xp + AppConstants.xpLearnWord,
+        ),
+      );
+    } else {
+      learned.remove(wordId);
+      _progress = _progress.copyWith(learnedWordIds: learned);
+    }
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> toggleWordBookmark(String wordId) async {
+    final bookmarks = Set<String>.from(_progress.bookmarkedWordIds);
+    if (bookmarks.contains(wordId)) {
+      bookmarks.remove(wordId);
+    } else {
+      bookmarks.add(wordId);
+    }
+    _progress = _progress.copyWith(bookmarkedWordIds: bookmarks);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> togglePairMastered(String pairId) async {
+    final mastered = Set<String>.from(_progress.masteredPairIds);
+    final adding = !mastered.contains(pairId);
+    if (adding) {
+      mastered.add(pairId);
+      _progress = _recordStudyAction(
+        _progress.copyWith(
+          masteredPairIds: mastered,
+          xp: _progress.xp + AppConstants.xpMasterPair,
+        ),
+      );
+    } else {
+      mastered.remove(pairId);
+      _progress = _progress.copyWith(masteredPairIds: mastered);
+    }
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> togglePairBookmark(String pairId) async {
+    final bookmarks = Set<String>.from(_progress.bookmarkedPairIds);
+    if (bookmarks.contains(pairId)) {
+      bookmarks.remove(pairId);
+    } else {
+      bookmarks.add(pairId);
+    }
+    _progress = _progress.copyWith(bookmarkedPairIds: bookmarks);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  List<QuizQuestion> createQuiz(QuizMode mode, {int count = AppConstants.defaultQuizLength}) {
+    return _quizGenerator.generate(
+      mode: mode,
+      words: words,
+      pairs: pairs,
+      count: count,
+    );
+  }
+
+  Future<QuizResult> recordQuizResult({
+    required QuizMode mode,
+    required int correct,
+    required int total,
+  }) async {
+    final isPerfect = total > 0 && correct == total;
+    final xpEarned = (correct * AppConstants.xpQuizCorrect) +
+        (isPerfect ? AppConstants.xpQuizPerfectBonus : 0);
+    final result = QuizResult(
+      mode: mode,
+      correct: correct,
+      total: total,
+      xpEarned: xpEarned,
+      completedAt: DateTime.now(),
+    );
+    final updatedHistory = [result, ..._progress.quizHistory].take(25).toList();
+    _progress = _recordStudyAction(
+      _progress.copyWith(
+        xp: _progress.xp + xpEarned,
+        quizHistory: updatedHistory,
+      ),
+    );
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+    return result;
+  }
+
+  Future<void> updateDailyGoal(int goal) async {
+    final clamped = goal.clamp(AppConstants.minDailyGoal, AppConstants.maxDailyGoal);
+    _progress = _progress.copyWith(dailyGoal: clamped);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _themeMode = mode;
+    notifyListeners();
+    await _storage.saveThemeMode(mode);
+  }
+
+  Future<void> resetProgress() async {
+    await _storage.clearProgress();
+    _progress = UserProgress(dailyGoal: _progress.dailyGoal);
+    notifyListeners();
+  }
+
+  UserProgress _recordStudyAction(UserProgress base) {
+    final today = TextUtils.todayKey();
+    int nextStreak = base.streakDays;
+    if (base.lastStudyDate == today) {
+      nextStreak = nextStreak == 0 ? 1 : nextStreak;
+    } else if (TextUtils.isYesterday(base.lastStudyDate, today)) {
+      nextStreak = nextStreak + 1;
+    } else {
+      nextStreak = 1;
+    }
+    return base.copyWith(
+      streakDays: nextStreak,
+      lastStudyDate: today,
+      todayStudiedCount: base.todayStudiedCount + 1,
+    );
+  }
+
+  double categoryMastery(WordCategory category) {
+    final inCategory = words.where((w) => w.category == category).toList();
+    if (inCategory.isEmpty) return 0;
+    final learned = inCategory.where((w) => _progress.learnedWordIds.contains(w.id)).length;
+    return learned / inCategory.length;
+  }
+}
