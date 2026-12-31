@@ -171,6 +171,93 @@ class ProgressScreen extends StatelessWidget {
 
           FadeSlideIn(
             delayMs: 110,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        AnimatedProgressRing(
+                          progress: controller.words.isEmpty
+                              ? 0
+                              : progress.learnedWordIds.length / controller.words.length,
+                          color: AppColors.teal,
+                          size: 72,
+                          strokeWidth: 8,
+                          center: Text(
+                            controller.words.isEmpty
+                                ? '0%'
+                                : '${((progress.learnedWordIds.length / controller.words.length) * 100).round()}%',
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  color: AppColors.teal,
+                                ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Overall Learning Progress',
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${progress.learnedWordIds.length} of ${controller.words.length} total words learned  •  '
+                                '${(controller.words.length - progress.learnedWordIds.length).clamp(0, controller.words.length)} left',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _MiniProgressPill(
+                            label: 'Total Words',
+                            value: '${controller.words.length}',
+                            color: AppColors.indigo,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _MiniProgressPill(
+                            label: 'Learned',
+                            value: '${progress.learnedWordIds.length}',
+                            color: AppColors.teal,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _MiniProgressPill(
+                            label: 'Remaining',
+                            value:
+                                '${(controller.words.length - progress.learnedWordIds.length).clamp(0, controller.words.length)}',
+                            color: AppColors.amber,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          FadeSlideIn(
+            delayMs: 130,
             child: Row(
               children: [
                 Expanded(
@@ -184,33 +271,8 @@ class ProgressScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: StatTile(
-                    icon: Icons.insights_rounded,
-                    label: 'Avg Quiz',
-                    value: '${(progress.averageQuizAccuracy * 100).round()}%',
-                    accentColor: AppColors.teal,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          FadeSlideIn(
-            delayMs: 150,
-            child: Row(
-              children: [
-                Expanded(
-                  child: StatTile(
-                    icon: Icons.menu_book_rounded,
-                    label: 'Words',
-                    value: '${progress.learnedWordIds.length}/${controller.words.length}',
-                    accentColor: AppColors.indigo,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: StatTile(
                     icon: Icons.compare_arrows_rounded,
-                    label: 'Pairs',
+                    label: 'Pairs Mastered',
                     value: '${progress.masteredPairIds.length}/${controller.pairs.length}',
                     accentColor: AppColors.cyan,
                   ),
@@ -314,10 +376,38 @@ class ProgressScreen extends StatelessWidget {
 
           const SizedBox(height: 22),
           Text(
-            'Recent quizzes',
+            'Quiz scores & history',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _MiniProgressPill(
+                  label: 'Quizzes',
+                  value: '${progress.totalQuizzesTaken}',
+                  color: AppColors.violet,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _MiniProgressPill(
+                  label: 'Best Score',
+                  value: '${progress.bestQuizPercentage}%',
+                  color: AppColors.teal,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _MiniProgressPill(
+                  label: 'Avg Score',
+                  value: '${(progress.averageQuizAccuracy * 100).round()}%',
+                  color: AppColors.indigo,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           if (progress.quizHistory.isEmpty)
             Card(
               child: Padding(
@@ -418,6 +508,52 @@ class ProgressScreen extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniProgressPill extends StatelessWidget {
+  const _MiniProgressPill({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

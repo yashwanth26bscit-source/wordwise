@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wordwise/app.dart';
+import 'package:wordwise/models/quiz_question.dart';
 import 'package:wordwise/providers/wordwise_controller.dart';
 
 void main() {
@@ -317,6 +318,33 @@ void main() {
     await tester.tap(find.text('Word–Meaning Matching'));
     await tester.pumpAndSettle();
     expect(find.text('Matched 0 of 5'), findsOneWidget);
+  });
+
+  testWidgets('Progress screen displays total words, learned count, and quiz scores', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+    await controller.toggleWordLearned(controller.words.first.id);
+    await controller.recordQuizResult(mode: QuizMode.vocabulary, correct: 4, total: 5);
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overall Learning Progress'), findsOneWidget);
+    expect(find.text('Total Words'), findsOneWidget);
+    expect(find.text('Learned'), findsOneWidget);
+    expect(find.text('Remaining'), findsOneWidget);
+    expect(find.text('${controller.words.length}'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Quiz scores & history'), 200, scrollable: scrollable);
+    expect(find.text('Quiz scores & history'), findsOneWidget);
+    expect(find.text('Quizzes'), findsOneWidget);
+    expect(find.text('Best Score'), findsOneWidget);
+    expect(find.text('Avg Score'), findsOneWidget);
+    expect(find.text('80%'), findsWidgets);
   });
 
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {

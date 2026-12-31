@@ -47,6 +47,23 @@ class UserProgress {
     return sum / quizHistory.length;
   }
 
+  int get totalQuizzesTaken => quizHistory.length;
+
+  int get bestQuizPercentage {
+    if (quizHistory.isEmpty) return 0;
+    var best = 0;
+    for (final q in quizHistory) {
+      if (q.percentage > best) best = q.percentage;
+    }
+    return best;
+  }
+
+  int get totalQuizCorrect =>
+      quizHistory.fold<int>(0, (sum, item) => sum + item.correct);
+
+  int get totalQuizQuestions =>
+      quizHistory.fold<int>(0, (sum, item) => sum + item.total);
+
   UserProgress copyWith({
     Set<String>? learnedWordIds,
     Set<String>? bookmarkedWordIds,
