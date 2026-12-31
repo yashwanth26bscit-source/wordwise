@@ -283,6 +283,42 @@ void main() {
     expect(find.text('Past 7 days'), findsOneWidget);
   });
 
+  testWidgets('Practice Lab opens Fill in the Blank, Word Matching, and Sprint activities', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Quiz'));
+    await tester.pumpAndSettle();
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Practice Lab'), 200, scrollable: scrollable);
+    await tester.tap(find.text('Practice Lab'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fill in the Blank'), findsOneWidget);
+    expect(find.text('Word–Meaning Matching'), findsOneWidget);
+    expect(find.text('Synonym & Antonym Sprint'), findsOneWidget);
+
+    // Open Fill in the Blank and answer the first sentence
+    await tester.tap(find.text('Fill in the Blank'));
+    await tester.pumpAndSettle();
+    expect(find.text('TAP THE WORD THAT FITS'), findsOneWidget);
+
+    await tester.tap(find.byType(ChoiceChip).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Next sentence'), findsOneWidget);
+
+    // Return to Practice Lab and open Word Matching
+    await tester.tap(find.byTooltip('All activities'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Word–Meaning Matching'));
+    await tester.pumpAndSettle();
+    expect(find.text('Matched 0 of 5'), findsOneWidget);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

@@ -13,6 +13,7 @@ import 'categories_screen.dart';
 import 'daily_vocabulary_screen.dart';
 import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
+import 'practice_screen.dart';
 import 'word_detail_screen.dart';
 import 'word_search_screen.dart';
 
@@ -726,18 +727,40 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _CompactShortcutCard(
-                  icon: Icons.category_rounded,
-                  color: AppColors.indigo,
-                  title: 'Categories & Grammar',
-                  subtitle: 'Topic word lists, simple meanings & 8 grammar rules',
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => CategoriesScreen(controller: controller),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _CompactShortcutCard(
+                        icon: Icons.category_rounded,
+                        color: AppColors.indigo,
+                        title: 'Categories & Grammar',
+                        subtitle: 'Topics & 8 grammar rules',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => CategoriesScreen(controller: controller),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _CompactShortcutCard(
+                        icon: Icons.extension_rounded,
+                        color: AppColors.violet,
+                        title: 'Practice Lab',
+                        subtitle: 'Fill blanks & matching',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PracticeScreen(controller: controller),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

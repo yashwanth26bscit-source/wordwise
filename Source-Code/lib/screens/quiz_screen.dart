@@ -4,6 +4,7 @@ import '../models/quiz_question.dart';
 import '../providers/wordwise_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_widgets.dart';
+import 'practice_screen.dart';
 
 class _AnsweredRecord {
   const _AnsweredRecord({
@@ -256,6 +257,37 @@ class _QuizScreenState extends State<QuizScreen> {
             ),
             const SizedBox(height: 14),
           ],
+          FadeSlideIn(
+            delayMs: 340,
+            child: ScaleTap(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => PracticeScreen(controller: widget.controller),
+                  ),
+                );
+              },
+              child: Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.indigo.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.extension_rounded, color: AppColors.indigo),
+                  ),
+                  title: const Text(
+                    'Practice Lab',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: const Text('Fill in the Blank, Word Matching & Synonym Sprint'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
