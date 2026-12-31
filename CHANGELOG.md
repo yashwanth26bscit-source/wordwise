@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e3e65ce] - 2026-12-31 11:32:30 IST
+
+- **Progression**: `3faa165` --> `f8c7802` --> `e3e65ce`
+- **Old Commit Hash**: `3faa165`
+- **New Commit Hash**: `e3e65ce`
+- **Timestamp (IST)**: `2026-12-31 11:32:30 IST`
+- **Commit Message**: `feat(words): add rich word detail screen with simple definitions and context`
+
+### Progression Summary
+Added `simpleMeaning` to `VocabWord` to provide beginner-friendly explanations alongside formal definitions.
+Created `WordDetailScreen` with a gradient hero header, meaning and "In simple words" card, highlighted usage example, synonyms/antonyms chips, memory tip card, Previous/Next word navigation, and a sticky mark-learned button.
+Wired `WordDetailScreen` into `HomeScreen`, `VocabularyScreen`, and `WordSearchScreen`, using a post-frame callback for `markWordViewed` to keep builds clean.
+Added a widget test verifying `WordDetailScreen` sections and verified with `flutter analyze` (0 issues) and `flutter test` (12/12 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 8 request to display word meanings, simple definitions, examples, and related details.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [3faa165] - 2026-12-31 11:26:00 IST
 
 - **Progression**: `fbc5c41` --> `9cccf97` --> `3faa165`
