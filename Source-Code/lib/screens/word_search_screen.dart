@@ -8,6 +8,7 @@ import '../widgets/animated_widgets.dart';
 import '../widgets/confused_pair_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/word_card.dart';
+import 'word_detail_screen.dart';
 
 enum _SearchScope {
   all('All'),
@@ -119,111 +120,13 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
   }
 
   void _showWordDetails(VocabWord word) {
-    widget.controller.markWordViewed(word.id);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (_) => AnimatedBuilder(
-        animation: widget.controller,
-        builder: (context, _) {
-          final scheme = Theme.of(context).colorScheme;
-          final learned = widget.controller.isWordLearned(word.id);
-          final saved = widget.controller.isWordBookmarked(word.id);
-
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              word.word,
-                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                            ),
-                            Text(
-                              '${word.pronunciation}  •  ${word.partOfSpeech}',
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => widget.controller.toggleWordBookmark(word.id),
-                        icon: Icon(
-                          saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                          color: saved ? AppColors.amber : scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(word.definition, style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.45)),
-                  const SizedBox(height: 12),
-                  Text(
-                    '"${word.example}"',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontStyle: FontStyle.italic,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                  ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: word.synonyms.map((s) => Chip(label: Text(s))).toList(),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.amber.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.lightbulb_outline_rounded, color: AppColors.amber, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            word.memoryTip,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () => widget.controller.toggleWordLearned(word.id),
-                      icon: Icon(learned ? Icons.check_circle_rounded : Icons.verified_outlined),
-                      label: Text(learned ? 'Learned — Tap to undo' : 'Mark as learned (+15 XP)'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WordDetailScreen(
+          controller: widget.controller,
+          word: word,
+          wordList: _matchingWords,
+        ),
       ),
     );
   }

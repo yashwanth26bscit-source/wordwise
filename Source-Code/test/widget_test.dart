@@ -128,6 +128,32 @@ void main() {
     expect(find.text('Affect vs. Effect'), findsOneWidget);
   });
 
+  testWidgets('Tapping a word opens WordDetailScreen with meaning and simple definition', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Words'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(controller.words.first.word));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Word Details'), findsOneWidget);
+    expect(find.text('MEANING'), findsOneWidget);
+    expect(find.text('In simple words'), findsOneWidget);
+    expect(find.text('EXAMPLE IN CONTEXT'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('SYNONYMS'), 200, scrollable: scrollable);
+    expect(find.text('SYNONYMS'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('ANTONYMS'), 200, scrollable: scrollable);
+    expect(find.text('ANTONYMS'), findsOneWidget);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

@@ -44,4 +44,13 @@ class VocabWord {
   final String memoryTip;
   final WordCategory category;
   final DifficultyLevel difficulty;
+
+  /// Short, beginner-friendly explanation derived from the word's synonyms or definition.
+  String get simpleMeaning {
+    if (synonyms.isNotEmpty) {
+      final joined = synonyms.take(2).join(' or ');
+      return 'Basically means "$joined" — used as a $partOfSpeech.';
+    }
+    return definition;
+  }
 }
