@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [017e80f] - 2026-12-31 12:37:35 IST
+
+- **Progression**: `e451107` --> `52d1508` --> `017e80f`
+- **Old Commit Hash**: `e451107`
+- **New Commit Hash**: `017e80f`
+- **Timestamp (IST)**: `2026-12-31 12:37:35 IST`
+- **Commit Message**: `feat(reminders): add daily learning reminders screen with time picker and weekday schedule`
+
+### Progression Summary
+Added `LearningReminder` model and `SharedPreferences` persistence in `AppConstants`, `StorageService`, and `WordWiseController`.
+Created `RemindersScreen` with a dynamic status banner, enable/disable toggle, native time picker, **Mon–Sun** weekday chips, quick presets (**Every day**, **Weekdays**, **Weekends**), and a save confirmation SnackBar.
+Wired **Learning Reminders** into `HomeScreen`'s header bell icon and `ProgressScreen`'s Preferences section.
+Added a widget test verifying toggling, weekday preset selection, and saving; verified with `flutter analyze` (0 issues) and `flutter test` (24/24 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 20 request for daily learning reminders.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [e451107] - 2026-12-31 12:24:50 IST
 
 - **Progression**: `dc17d29` --> `9e77b4e` --> `e451107`
