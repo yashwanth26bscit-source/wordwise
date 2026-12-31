@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9f26beb] - 2026-12-31 11:44:15 IST
+
+- **Progression**: `5e045a2` --> `e5faa9c` --> `9f26beb`
+- **Old Commit Hash**: `5e045a2`
+- **New Commit Hash**: `9f26beb`
+- **Timestamp (IST)**: `2026-12-31 11:44:15 IST`
+- **Commit Message**: `feat(learning): add vocabulary categories, grammar essentials, and simple definitions`
+
+### Progression Summary
+Added `GrammarRule` model and `kGrammarRules` dataset covering 8 core English grammar topics with plain-English rules, correct/incorrect examples, and quick tips.
+Built `CategoriesScreen` with a segmented **Vocabulary / Grammar** switcher, topic mastery cards, tap-to-browse category word lists, and scannable grammar cards.
+Added inline `Simple:` definition callouts to `WordCard` and wired **Categories & Grammar** shortcuts into `HomeScreen` and `VocabularyScreen`.
+Added a widget test covering simple definitions, vocabulary categories, and grammar rules; verified with `flutter analyze` (0 issues) and `flutter test` (14/14 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 10 request for vocabulary categories, grammar essentials, and simple definitions.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [5e045a2] - 2026-12-31 11:37:00 IST
 
 - **Progression**: `e3e65ce` --> `a6064de` --> `5e045a2`
