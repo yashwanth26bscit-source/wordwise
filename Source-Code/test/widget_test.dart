@@ -234,6 +234,32 @@ void main() {
     expect(controller.progress.quizHistory.length, 1);
   });
 
+  testWidgets('Interactive flashcards flip, advance forward, and show session summary', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Words'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Study'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Flashcards'), findsOneWidget);
+    expect(find.text('Card 1 of ${controller.words.length}'), findsOneWidget);
+
+    await tester.tap(find.text('Flip card'));
+    await tester.pumpAndSettle();
+    expect(find.text('DEFINITION'), findsOneWidget);
+
+    await tester.tap(find.text('Got it!'));
+    await tester.pumpAndSettle();
+    expect(find.text('Card 2 of ${controller.words.length}'), findsOneWidget);
+    expect(controller.isWordLearned(controller.words.first.id), isTrue);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();
