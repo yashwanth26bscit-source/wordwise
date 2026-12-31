@@ -109,6 +109,25 @@ void main() {
     expect(controller.recentlyStudiedWords, isNotEmpty);
   });
 
+  testWidgets('Word search page finds vocabulary words and confused pairs', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search words, synonyms, or pairs...'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Word Search'), findsOneWidget);
+    expect(find.text('Popular lookups'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Affect');
+    await tester.pumpAndSettle();
+    expect(find.text('Confused pair matches'), findsOneWidget);
+    expect(find.text('Affect vs. Effect'), findsOneWidget);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

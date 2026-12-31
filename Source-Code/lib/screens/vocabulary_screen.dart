@@ -5,6 +5,7 @@ import '../providers/wordwise_controller.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/word_card.dart';
 import 'flashcards_screen.dart';
+import 'word_search_screen.dart';
 
 class VocabularyScreen extends StatefulWidget {
   const VocabularyScreen({super.key, required this.controller});
@@ -200,6 +201,17 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Full Word Search',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => WordSearchScreen(controller: widget.controller),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.search_rounded),
                     ),
                     FilledButton.tonalIcon(
                       onPressed: () {

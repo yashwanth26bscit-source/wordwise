@@ -10,6 +10,7 @@ import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
 import '../widgets/wordwise_logo.dart';
 import 'flashcards_screen.dart';
+import 'word_search_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -20,6 +21,25 @@ class HomeScreen extends StatelessWidget {
 
   final WordWiseController controller;
   final ValueChanged<int> onNavigateTab;
+
+  void _openWordSearch(BuildContext context) {
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 260),
+        pageBuilder: (_, animation, _) => WordSearchScreen(controller: controller),
+        transitionsBuilder: (_, animation, _, child) {
+          final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   void _openFlashcards(BuildContext context, [List<VocabWord>? subset]) {
     Navigator.of(context).push(
@@ -228,7 +248,58 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
+
+          // Quick Word Search bar shortcut
+          FadeSlideIn(
+            delayMs: 30,
+            child: ScaleTap(
+              onTap: () => _openWordSearch(context),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF171A29) : Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.08)
+                        : scheme.outlineVariant.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.search_rounded, color: scheme.onSurfaceVariant, size: 22),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Search words, synonyms, or pairs...',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.indigo.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Search',
+                        style: TextStyle(
+                          color: AppColors.indigo,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 18),
 
           // Hero Word of the Day Card
           FadeSlideIn(
