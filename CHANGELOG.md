@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2853adc] - 2026-12-31 11:07:00 IST
+
+- **Progression**: `71b3ecf` --> `e2fcc53` --> `2853adc`
+- **Old Commit Hash**: `71b3ecf`
+- **New Commit Hash**: `2853adc`
+- **Timestamp (IST)**: `2026-12-31 11:07:00 IST`
+- **Commit Message**: `feat(auth): add welcome screen, login bottom sheet, and local user session`
+
+### Progression Summary
+Added `UserProfile` model and offline-first local session persistence (`signIn`, `continueAsGuest`, `signOut`) in `StorageService` and `WordWiseController`.
+Created `WelcomeScreen` with hero card, feature highlights, guest mode, and a working Log In / Sign Up modal bottom sheet with form validation and password visibility toggle.
+Wired the startup flow (`SplashScreen` → `WelcomeScreen` → 5-tab shell) in `app.dart`, personalized Home greetings, and added a Profile / Log out card in `ProgressScreen`.
+Added widget tests for Splash → Welcome transition and Login bottom sheet validation/sign-in; verified with `flutter analyze` (0 issues) and `flutter test` (7/7 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer keylogger log was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 4 request for a working welcome screen, login bottom sheet, and local auth structure.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [71b3ecf] - 2026-12-31 11:03:00 IST
 
 - **Progression**: `4366623` --> `46f7dab` --> `71b3ecf`
