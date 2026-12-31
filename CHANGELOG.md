@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [dc17d29] - 2026-12-31 12:20:15 IST
+
+- **Progression**: `a68c5fe` --> `10117e4` --> `dc17d29`
+- **Old Commit Hash**: `a68c5fe`
+- **New Commit Hash**: `dc17d29`
+- **Timestamp (IST)**: `2026-12-31 12:20:15 IST`
+- **Commit Message**: `feat(levels): add Beginner, Intermediate, and Advanced difficulty learning paths`
+
+### Progression Summary
+Added `wordsForDifficulty()`, `learnedCountForDifficulty()`, and `difficultyMastery()` helpers to `WordWiseController`.
+Created `DifficultyLevelsScreen` with gradient cards for **Beginner** (Teal), **Intermediate** (Indigo), and **Advanced** (Amber) featuring learned counts, animated mastery bars, in-card Flashcards buttons, and tap-to-browse filtered word lists.
+Wired **Difficulty Levels** shortcuts into `HomeScreen` and `VocabularyScreen`.
+Added a widget test verifying all three levels and opening `Beginner Level`; verified with `flutter analyze` (0 issues) and `flutter test test/widget_test.dart` (16/16 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 18 request for Beginner, Intermediate, and Advanced learning levels.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [a68c5fe] - 2026-12-31 12:13:45 IST
 
 - **Progression**: `bb325d6` --> `d42105f` --> `a68c5fe`
