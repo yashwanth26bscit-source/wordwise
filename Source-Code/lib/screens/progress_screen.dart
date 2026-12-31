@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
+import 'cloud_sync_screen.dart';
 import 'favourites_screen.dart';
 import 'reminders_screen.dart';
 
@@ -510,6 +511,41 @@ class ProgressScreen extends StatelessWidget {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => RemindersScreen(controller: controller),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(height: 20),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.indigo.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(
+                        controller.cloudSync.isRemoteConfigured
+                            ? Icons.cloud_done_rounded
+                            : Icons.cloud_queue_rounded,
+                        color: AppColors.indigo,
+                      ),
+                    ),
+                    title: const Text(
+                      'Cloud database & sync',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      controller.cloudSync.isRemoteConfigured
+                          ? 'Supabase connected'
+                          : 'Offline-first mode (Supabase ready)',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => CloudSyncScreen(controller: controller),
                         ),
                       );
                     },

@@ -451,6 +451,33 @@ void main() {
     expect(controller.reminder.daysSummary, 'Weekdays');
   });
 
+  testWidgets('Cloud Database & Sync screen shows Supabase tables and runs local sync', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Cloud database & sync'), 200, scrollable: scrollable);
+    await tester.ensureVisible(find.text('Cloud database & sync'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cloud database & sync'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cloud Database & Sync'), findsOneWidget);
+    expect(find.text('Offline-First Mode'), findsOneWidget);
+    expect(find.text('profiles'), findsOneWidget);
+    expect(find.text('user_progress'), findsOneWidget);
+
+    await tester.tap(find.text('Sync now'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Saved locally'), findsWidgets);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

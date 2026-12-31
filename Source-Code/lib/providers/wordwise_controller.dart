@@ -11,6 +11,7 @@ import '../models/user_profile.dart';
 import '../models/user_progress.dart';
 import '../models/vocab_word.dart';
 import '../services/auth_service.dart';
+import '../services/cloud_sync_service.dart';
 import '../services/quiz_generator.dart';
 import '../services/storage_service.dart';
 import '../utils/text_utils.dart';
@@ -19,17 +20,20 @@ class WordWiseController extends ChangeNotifier {
   WordWiseController({
     StorageService? storage,
     AuthService? authService,
+    CloudSyncService? cloudSync,
     QuizGenerator? quizGenerator,
     List<VocabWord>? words,
     List<ConfusedPair>? pairs,
   })  : _storage = storage ?? StorageService(),
         _authService = authService ?? AuthService(),
+        _cloudSync = cloudSync ?? CloudSyncService(),
         _quizGenerator = quizGenerator ?? QuizGenerator(),
         words = words ?? kVocabWords,
         pairs = pairs ?? kConfusedPairs;
 
   final StorageService _storage;
   final AuthService _authService;
+  final CloudSyncService _cloudSync;
   final QuizGenerator _quizGenerator;
   final List<VocabWord> words;
   final List<ConfusedPair> pairs;
@@ -38,11 +42,18 @@ class WordWiseController extends ChangeNotifier {
   UserProfile? _currentUser;
   LearningReminder _reminder = const LearningReminder();
   ThemeMode _themeMode = ThemeMode.system;
+  CloudSyncState _syncState = CloudSyncState.offlineLocal;
+  DateTime? _lastSyncedAt;
+  String? _lastSyncMessage;
   bool _isLoaded = false;
 
   UserProgress get progress => _progress;
   UserProfile? get currentUser => _currentUser;
   LearningReminder get reminder => _reminder;
+  CloudSyncService get cloudSync => _cloudSync;
+  CloudSyncState get syncState => _syncState;
+  DateTime? get lastSyncedAt => _lastSyncedAt;
+  String? get lastSyncMessage => _lastSyncMessage;
   bool get isSignedIn => _currentUser != null;
   ThemeMode get themeMode => _themeMode;
   bool get isLoaded => _isLoaded;
@@ -101,8 +112,29 @@ class WordWiseController extends ChangeNotifier {
     _currentUser = await _storage.loadUserProfile();
     _reminder = await _storage.loadReminder();
     _themeMode = await _storage.loadThemeMode();
+    _syncState = _cloudSync.isRemoteConfigured
+        ? CloudSyncState.idle
+        : CloudSyncState.offlineLocal;
     _isLoaded = true;
     notifyListeners();
+  }
+
+  Future<CloudSyncResult> syncWithCloud() async {
+    _syncState = CloudSyncState.syncing;
+    notifyListeners();
+
+    final result = await _cloudSync.syncNow(
+      user: _currentUser,
+      progress: _progress,
+      reminder: _reminder,
+    );
+    _lastSyncedAt = result.syncedAt;
+    _lastSyncMessage = result.message;
+    _syncState = result.success
+        ? (result.isRemote ? CloudSyncState.synced : CloudSyncState.offlineLocal)
+        : CloudSyncState.error;
+    notifyListeners();
+    return result;
   }
 
   Future<void> updateReminder(LearningReminder reminder) async {
