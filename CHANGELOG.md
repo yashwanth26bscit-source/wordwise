@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e451107] - 2026-12-31 12:24:50 IST
+
+- **Progression**: `dc17d29` --> `9e77b4e` --> `e451107`
+- **Old Commit Hash**: `dc17d29`
+- **New Commit Hash**: `e451107`
+- **Timestamp (IST)**: `2026-12-31 12:24:50 IST`
+- **Commit Message**: `feat(search): add alphabetical A-Z and Z-A sort filters`
+
+### Progression Summary
+Added **`Default`**, **`A → Z`**, and **`Z → A`** alphabetical sort filter chips to `WordSearchScreen`, sorting both vocabulary word matches and confused pair matches.
+Added a cycling **`Sort A–Z` / `A → Z` / `Z → A`** filter chip to `VocabularyScreen` for alphabetical browsing.
+Selecting an alphabetical order in `WordSearchScreen` with an empty query now displays the full sorted catalog immediately.
+Added a widget test verifying `A → Z` and `Z → A` ordering; verified with `flutter analyze` (0 issues) and `flutter test` (23/23 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 19 request for alphabetical search filters.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [dc17d29] - 2026-12-31 12:20:15 IST
 
 - **Progression**: `a68c5fe` --> `10117e4` --> `dc17d29`
