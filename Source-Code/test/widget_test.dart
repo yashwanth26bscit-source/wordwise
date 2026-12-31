@@ -27,7 +27,7 @@ void main() {
     expect(find.text('Log In or Sign Up'), findsOneWidget);
   });
 
-  testWidgets('Welcome login bottom sheet validates and signs user into Home', (tester) async {
+  testWidgets('Welcome register & login bottom sheet authenticates with email and password', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();
 
@@ -39,15 +39,36 @@ void main() {
 
     expect(find.text('Welcome back'), findsOneWidget);
 
-    await tester.tap(find.text('Log In').last);
+    // Switch to Register and create an account
+    await tester.tap(find.text('Register'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter a valid email address'), findsOneWidget);
+
+    await tester.enterText(find.bySemanticsLabel('Full name'), 'Alex Rivera');
+    await tester.enterText(find.bySemanticsLabel('Email address'), 'alex@wordwise.app');
+    await tester.enterText(find.bySemanticsLabel('Password'), 'secret123');
+    await tester.enterText(find.bySemanticsLabel('Confirm password'), 'secret123');
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+
+    expect(controller.isSignedIn, isTrue);
+    expect(find.text('WORD OF THE DAY'), findsOneWidget);
+
+    // Sign out and verify wrong password fails, then right password succeeds
+    await controller.signOut();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Log In or Sign Up'));
+    await tester.pumpAndSettle();
 
     await tester.enterText(find.bySemanticsLabel('Email address'), 'alex@wordwise.app');
+    await tester.enterText(find.bySemanticsLabel('Password'), 'wrongpass');
+    await tester.tap(find.text('Log In').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Incorrect password'), findsOneWidget);
+
     await tester.enterText(find.bySemanticsLabel('Password'), 'secret123');
     await tester.tap(find.text('Log In').last);
     await tester.pumpAndSettle();
-
     expect(controller.isSignedIn, isTrue);
     expect(find.text('WORD OF THE DAY'), findsOneWidget);
   });

@@ -307,10 +307,12 @@ class _LoginBottomSheetState extends State<_LoginBottomSheet> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
   late bool _isSignUp;
   bool _obscurePassword = true;
   bool _submitting = false;
+  String? _authError;
 
   @override
   void initState() {
@@ -323,20 +325,34 @@ class _LoginBottomSheetState extends State<_LoginBottomSheet> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    setState(() => _authError = null);
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _submitting = true);
 
-    await widget.controller.signIn(
-      email: _emailController.text,
-      name: _isSignUp ? _nameController.text : null,
-    );
+    final result = _isSignUp
+        ? await widget.controller.registerWithEmail(
+            name: _nameController.text,
+            email: _emailController.text,
+            password: _passwordController.text,
+          )
+        : await widget.controller.loginWithEmail(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
 
-    if (mounted) {
+    if (!mounted) return;
+    if (result.success) {
       Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _submitting = false;
+        _authError = result.errorMessage;
+      });
     }
   }
 
@@ -370,8 +386,8 @@ class _LoginBottomSheetState extends State<_LoginBottomSheet> {
                         ),
                         Text(
                           _isSignUp
-                              ? 'Save your learning streak & XP locally.'
-                              : 'Log in to continue your vocabulary journey.',
+                              ? 'Register with your email & password to save progress.'
+                              : 'Log in with your registered email & password.',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -383,21 +399,52 @@ class _LoginBottomSheetState extends State<_LoginBottomSheet> {
               ),
               const SizedBox(height: 18),
 
-              // Login / Sign Up segmented switch
+              // Login / Register segmented switch
               SizedBox(
                 width: double.infinity,
                 child: SegmentedButton<bool>(
                   segments: const [
                     ButtonSegment(value: false, label: Text('Log In')),
-                    ButtonSegment(value: true, label: Text('Sign Up')),
+                    ButtonSegment(value: true, label: Text('Register')),
                   ],
                   selected: {_isSignUp},
                   onSelectionChanged: (selection) {
-                    setState(() => _isSignUp = selection.first);
+                    setState(() {
+                      _isSignUp = selection.first;
+                      _authError = null;
+                    });
                   },
                 ),
               ),
               const SizedBox(height: 16),
+
+              if (_authError != null) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: scheme.errorContainer.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.error_outline_rounded, color: scheme.error, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _authError!,
+                          style: TextStyle(
+                            color: scheme.onErrorContainer,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
 
               if (_isSignUp) ...[
                 TextFormField(
@@ -442,8 +489,8 @@ class _LoginBottomSheetState extends State<_LoginBottomSheet> {
               TextFormField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _submit(),
+                textInputAction: _isSignUp ? TextInputAction.next : TextInputAction.done,
+                onFieldSubmitted: _isSignUp ? null : (_) => _submit(),
                 decoration: InputDecoration(
                   labelText: 'Password',
                   hintText: 'Minimum 6 characters',
@@ -465,6 +512,28 @@ class _LoginBottomSheetState extends State<_LoginBottomSheet> {
                   return null;
                 },
               ),
+
+              if (_isSignUp) ...[
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _confirmPasswordController,
+                  obscureText: _obscurePassword,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm password',
+                    hintText: 'Re-enter your password',
+                    prefixIcon: Icon(Icons.lock_reset_rounded),
+                  ),
+                  validator: (value) {
+                    if (!_isSignUp) return null;
+                    if (value != _passwordController.text) {
+                      return 'Passwords do not match';
+                    }
+                    return null;
+                  },
+                ),
+              ],
               const SizedBox(height: 20),
 
               SizedBox(

@@ -33,4 +33,5 @@ abstract final class AppConstants {
   static const String keyQuizHistory = 'ww_quiz_history';
   static const String keyThemeMode = 'ww_theme_mode';
   static const String keyUserProfile = 'ww_user_profile';
+  static const String keyRegisteredAccounts = 'ww_registered_accounts';
 }

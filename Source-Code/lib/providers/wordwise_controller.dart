@@ -8,6 +8,7 @@ import '../models/quiz_question.dart';
 import '../models/user_profile.dart';
 import '../models/user_progress.dart';
 import '../models/vocab_word.dart';
+import '../services/auth_service.dart';
 import '../services/quiz_generator.dart';
 import '../services/storage_service.dart';
 import '../utils/text_utils.dart';
@@ -15,15 +16,18 @@ import '../utils/text_utils.dart';
 class WordWiseController extends ChangeNotifier {
   WordWiseController({
     StorageService? storage,
+    AuthService? authService,
     QuizGenerator? quizGenerator,
     List<VocabWord>? words,
     List<ConfusedPair>? pairs,
   })  : _storage = storage ?? StorageService(),
+        _authService = authService ?? AuthService(),
         _quizGenerator = quizGenerator ?? QuizGenerator(),
         words = words ?? kVocabWords,
         pairs = pairs ?? kConfusedPairs;
 
   final StorageService _storage;
+  final AuthService _authService;
   final QuizGenerator _quizGenerator;
   final List<VocabWord> words;
   final List<ConfusedPair> pairs;
@@ -64,27 +68,38 @@ class WordWiseController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> signIn({
+  Future<AuthResult> registerWithEmail({
+    required String name,
     required String email,
-    String? name,
+    required String password,
   }) async {
-    final cleanedEmail = email.trim();
-    final derivedName = (name != null && name.trim().isNotEmpty)
-        ? name.trim()
-        : cleanedEmail.split('@').first.replaceAll(RegExp(r'[._-]+'), ' ');
-    final formattedName = derivedName.isEmpty
-        ? 'Learner'
-        : derivedName[0].toUpperCase() + derivedName.substring(1);
-
-    final profile = UserProfile(
-      name: formattedName,
-      email: cleanedEmail,
-      isGuest: false,
-      signedInAt: DateTime.now(),
+    final result = await _authService.register(
+      name: name,
+      email: email,
+      password: password,
     );
-    _currentUser = profile;
-    notifyListeners();
-    await _storage.saveUserProfile(profile);
+    if (result.success && result.profile != null) {
+      _currentUser = result.profile;
+      notifyListeners();
+      await _storage.saveUserProfile(result.profile!);
+    }
+    return result;
+  }
+
+  Future<AuthResult> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final result = await _authService.login(
+      email: email,
+      password: password,
+    );
+    if (result.success && result.profile != null) {
+      _currentUser = result.profile;
+      notifyListeners();
+      await _storage.saveUserProfile(result.profile!);
+    }
+    return result;
   }
 
   Future<void> continueAsGuest() async {
