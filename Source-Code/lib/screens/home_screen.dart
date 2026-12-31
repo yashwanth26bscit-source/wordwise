@@ -15,6 +15,7 @@ import 'difficulty_levels_screen.dart';
 import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
 import 'practice_screen.dart';
+import 'reminders_screen.dart';
 import 'word_detail_screen.dart';
 import 'word_search_screen.dart';
 
@@ -128,6 +129,23 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                IconButton(
+                  tooltip: 'Learning Reminders',
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RemindersScreen(controller: controller),
+                      ),
+                    );
+                  },
+                  icon: Icon(
+                    controller.reminder.enabled
+                        ? Icons.notifications_active_rounded
+                        : Icons.notifications_none_rounded,
+                    color: controller.reminder.enabled ? AppColors.indigo : scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 4),
                 ScaleTap(
                   onTap: () => onNavigateTab(AppRoutes.tabProgress),
                   child: Container(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants.dart';
+import '../models/learning_reminder.dart';
 import '../models/quiz_question.dart';
 import '../models/user_profile.dart';
 import '../models/user_progress.dart';
@@ -67,6 +68,34 @@ class StorageService {
     await prefs.setStringList(
       AppConstants.keyQuizHistory,
       progress.quizHistory.take(25).map((r) => jsonEncode(r.toJson())).toList(),
+    );
+  }
+
+  Future<LearningReminder> loadReminder() async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool(AppConstants.keyReminderEnabled) ?? false;
+    final hour = (prefs.getInt(AppConstants.keyReminderHour) ?? 20).clamp(0, 23);
+    final minute = (prefs.getInt(AppConstants.keyReminderMinute) ?? 0).clamp(0, 59);
+    final rawDays = prefs.getStringList(AppConstants.keyReminderDays);
+    final days = rawDays == null
+        ? const {1, 2, 3, 4, 5, 6, 7}
+        : rawDays.map(int.tryParse).whereType<int>().where((d) => d >= 1 && d <= 7).toSet();
+    return LearningReminder(
+      enabled: enabled,
+      hour: hour,
+      minute: minute,
+      days: days,
+    );
+  }
+
+  Future<void> saveReminder(LearningReminder reminder) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(AppConstants.keyReminderEnabled, reminder.enabled);
+    await prefs.setInt(AppConstants.keyReminderHour, reminder.hour);
+    await prefs.setInt(AppConstants.keyReminderMinute, reminder.minute);
+    await prefs.setStringList(
+      AppConstants.keyReminderDays,
+      reminder.days.map((d) => d.toString()).toList(),
     );
   }
 

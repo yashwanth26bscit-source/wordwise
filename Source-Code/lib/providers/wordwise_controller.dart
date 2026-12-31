@@ -5,6 +5,7 @@ import '../data/confused_data.dart';
 import '../data/grammar_data.dart';
 import '../data/vocab_data.dart';
 import '../models/confused_pair.dart';
+import '../models/learning_reminder.dart';
 import '../models/quiz_question.dart';
 import '../models/user_profile.dart';
 import '../models/user_progress.dart';
@@ -35,11 +36,13 @@ class WordWiseController extends ChangeNotifier {
 
   UserProgress _progress = const UserProgress();
   UserProfile? _currentUser;
+  LearningReminder _reminder = const LearningReminder();
   ThemeMode _themeMode = ThemeMode.system;
   bool _isLoaded = false;
 
   UserProgress get progress => _progress;
   UserProfile? get currentUser => _currentUser;
+  LearningReminder get reminder => _reminder;
   bool get isSignedIn => _currentUser != null;
   ThemeMode get themeMode => _themeMode;
   bool get isLoaded => _isLoaded;
@@ -96,9 +99,16 @@ class WordWiseController extends ChangeNotifier {
   Future<void> initialize() async {
     _progress = await _storage.loadProgress();
     _currentUser = await _storage.loadUserProfile();
+    _reminder = await _storage.loadReminder();
     _themeMode = await _storage.loadThemeMode();
     _isLoaded = true;
     notifyListeners();
+  }
+
+  Future<void> updateReminder(LearningReminder reminder) async {
+    _reminder = reminder;
+    notifyListeners();
+    await _storage.saveReminder(reminder);
   }
 
   Future<AuthResult> registerWithEmail({

@@ -8,6 +8,7 @@ import '../utils/text_utils.dart';
 import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
 import 'favourites_screen.dart';
+import 'reminders_screen.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key, required this.controller});
@@ -481,6 +482,37 @@ class ProgressScreen extends StatelessWidget {
                     divisions: AppConstants.maxDailyGoal - AppConstants.minDailyGoal,
                     label: '${progress.dailyGoal}',
                     onChanged: (value) => controller.updateDailyGoal(value.round()),
+                  ),
+                  const Divider(height: 20),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.teal.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(
+                        controller.reminder.enabled
+                            ? Icons.notifications_active_rounded
+                            : Icons.notifications_none_rounded,
+                        color: AppColors.teal,
+                      ),
+                    ),
+                    title: const Text(
+                      'Daily learning reminders',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(controller.reminder.statusLabel),
+                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => RemindersScreen(controller: controller),
+                        ),
+                      );
+                    },
                   ),
                   const Divider(height: 20),
                   const Text('Appearance', style: TextStyle(fontWeight: FontWeight.w700)),

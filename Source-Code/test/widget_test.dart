@@ -421,6 +421,36 @@ void main() {
     expect(find.text('Versatile'), findsOneWidget);
   });
 
+  testWidgets('Learning Reminders screen toggles, selects weekdays, and saves schedule', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Learning Reminders'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning Reminders'), findsOneWidget);
+    expect(find.text('Reminders Paused'), findsOneWidget);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text('Reminder Active'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Weekdays'), 200, scrollable: scrollable);
+    await tester.tap(find.text('Weekdays'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Save reminder schedule'), 200, scrollable: scrollable);
+    await tester.tap(find.text('Save reminder schedule'));
+    await tester.pumpAndSettle();
+
+    expect(controller.reminder.enabled, isTrue);
+    expect(controller.reminder.daysSummary, 'Weekdays');
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

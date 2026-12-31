@@ -35,4 +35,8 @@ abstract final class AppConstants {
   static const String keyUserProfile = 'ww_user_profile';
   static const String keyRegisteredAccounts = 'ww_registered_accounts';
   static const String keyRecentlyStudied = 'ww_recently_studied';
+  static const String keyReminderEnabled = 'ww_reminder_enabled';
+  static const String keyReminderHour = 'ww_reminder_hour';
+  static const String keyReminderMinute = 'ww_reminder_minute';
+  static const String keyReminderDays = 'ww_reminder_days';
 }
