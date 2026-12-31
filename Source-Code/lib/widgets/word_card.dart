@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/vocab_word.dart';
+import '../theme/app_theme.dart';
+import 'animated_widgets.dart';
 
 class WordCard extends StatelessWidget {
   const WordCard({
@@ -23,102 +25,121 @@ class WordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final difficultyColor = switch (word.difficulty) {
-      DifficultyLevel.beginner => const Color(0xFF0D9488),
-      DifficultyLevel.intermediate => const Color(0xFF4F46E5),
-      DifficultyLevel.advanced => const Color(0xFFD97706),
+      DifficultyLevel.beginner => AppColors.teal,
+      DifficultyLevel.intermediate => AppColors.indigo,
+      DifficultyLevel.advanced => AppColors.amber,
     };
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                word.word,
-                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                              ),
-                            ),
-                            if (isLearned) ...[
-                              const SizedBox(width: 8),
-                              Icon(
-                                Icons.check_circle_rounded,
-                                color: scheme.secondary,
-                                size: 20,
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${word.pronunciation}  •  ${word.partOfSpeech}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark word',
-                    onPressed: onToggleBookmark,
-                    icon: Icon(
-                      isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                      color: isBookmarked ? scheme.tertiary : scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                word.definition,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.4),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _TagChip(
-                    label: word.difficulty.label,
-                    color: difficultyColor,
-                  ),
-                  const SizedBox(width: 8),
-                  _TagChip(
-                    label: word.category.label,
-                    color: scheme.primary,
-                  ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: onToggleLearned,
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      foregroundColor: isLearned ? scheme.secondary : scheme.primary,
-                    ),
-                    icon: Icon(
-                      isLearned ? Icons.verified_rounded : Icons.check_circle_outline_rounded,
-                      size: 18,
-                    ),
-                    label: Text(isLearned ? 'Learned' : 'Mark learned'),
-                  ),
-                ],
-              ),
-            ],
+    return ScaleTap(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF171A29) : Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: isLearned
+                ? AppColors.teal.withValues(alpha: 0.45)
+                : (isDark
+                    ? Colors.white.withValues(alpha: 0.07)
+                    : scheme.outlineVariant.withValues(alpha: 0.3)),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.25)
+                  : scheme.primary.withValues(alpha: 0.05),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              word.word,
+                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -0.3,
+                                  ),
+                            ),
+                          ),
+                          if (isLearned) ...[
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: AppColors.teal,
+                              size: 20,
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${word.pronunciation}  •  ${word.partOfSpeech}',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark word',
+                  onPressed: onToggleBookmark,
+                  icon: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                    child: Icon(
+                      isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                      key: ValueKey(isBookmarked),
+                      color: isBookmarked ? AppColors.amber : scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              word.definition,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                _TagChip(label: word.difficulty.label, color: difficultyColor),
+                const SizedBox(width: 8),
+                _TagChip(label: word.category.label, color: AppColors.violet),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: onToggleLearned,
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    foregroundColor: isLearned ? AppColors.teal : scheme.primary,
+                  ),
+                  icon: Icon(
+                    isLearned ? Icons.verified_rounded : Icons.check_circle_outline_rounded,
+                    size: 18,
+                  ),
+                  label: Text(isLearned ? 'Learned' : 'Mark learned'),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -134,17 +155,17 @@ class _TagChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         label,
         style: TextStyle(
           color: color,
           fontSize: 11,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );

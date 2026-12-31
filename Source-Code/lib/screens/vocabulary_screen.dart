@@ -294,7 +294,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
                     },
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 110),
                     itemCount: words.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {

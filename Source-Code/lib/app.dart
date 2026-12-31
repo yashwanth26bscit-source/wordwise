@@ -8,6 +8,7 @@ import 'screens/progress_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/vocabulary_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/floating_nav_bar.dart';
 
 class WordWiseApp extends StatefulWidget {
   const WordWiseApp({super.key, this.controller});
@@ -22,6 +23,34 @@ class _WordWiseAppState extends State<WordWiseApp> {
   late final WordWiseController _controller;
   late final bool _ownsController;
   int _selectedIndex = 0;
+
+  static const List<NavItemData> _navItems = [
+    NavItemData(
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home_rounded,
+      label: 'Home',
+    ),
+    NavItemData(
+      icon: Icons.menu_book_outlined,
+      selectedIcon: Icons.menu_book_rounded,
+      label: 'Words',
+    ),
+    NavItemData(
+      icon: Icons.compare_arrows_outlined,
+      selectedIcon: Icons.compare_arrows_rounded,
+      label: 'Confused',
+    ),
+    NavItemData(
+      icon: Icons.quiz_outlined,
+      selectedIcon: Icons.quiz_rounded,
+      label: 'Quiz',
+    ),
+    NavItemData(
+      icon: Icons.insights_outlined,
+      selectedIcon: Icons.insights_rounded,
+      label: 'Progress',
+    ),
+  ];
 
   @override
   void initState() {
@@ -41,22 +70,42 @@ class _WordWiseAppState extends State<WordWiseApp> {
     super.dispose();
   }
 
+  Widget _buildActiveScreen() {
+    switch (_selectedIndex) {
+      case 0:
+        return HomeScreen(
+          key: const ValueKey('tab_home'),
+          controller: _controller,
+          onNavigateTab: (index) => setState(() => _selectedIndex = index),
+        );
+      case 1:
+        return VocabularyScreen(
+          key: const ValueKey('tab_words'),
+          controller: _controller,
+        );
+      case 2:
+        return ConfusedWordsScreen(
+          key: const ValueKey('tab_confused'),
+          controller: _controller,
+        );
+      case 3:
+        return QuizScreen(
+          key: const ValueKey('tab_quiz'),
+          controller: _controller,
+        );
+      default:
+        return ProgressScreen(
+          key: const ValueKey('tab_progress'),
+          controller: _controller,
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        final destinations = <Widget>[
-          HomeScreen(
-            controller: _controller,
-            onNavigateTab: (index) => setState(() => _selectedIndex = index),
-          ),
-          VocabularyScreen(controller: _controller),
-          ConfusedWordsScreen(controller: _controller),
-          QuizScreen(controller: _controller),
-          ProgressScreen(controller: _controller),
-        ];
-
         return MaterialApp(
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
@@ -64,37 +113,27 @@ class _WordWiseAppState extends State<WordWiseApp> {
           darkTheme: AppTheme.dark,
           themeMode: _controller.themeMode,
           home: Scaffold(
-            body: IndexedStack(index: _selectedIndex, children: destinations),
-            bottomNavigationBar: NavigationBar(
+            extendBody: true,
+            body: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                final offset = Tween<Offset>(
+                  begin: const Offset(0, 0.03),
+                  end: Offset.zero,
+                ).animate(animation);
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(position: offset, child: child),
+                );
+              },
+              child: _buildActiveScreen(),
+            ),
+            bottomNavigationBar: FloatingNavBar(
               selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home_rounded),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book_rounded),
-                  label: 'Words',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.compare_arrows_outlined),
-                  selectedIcon: Icon(Icons.compare_arrows_rounded),
-                  label: 'Confused',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.quiz_outlined),
-                  selectedIcon: Icon(Icons.quiz_rounded),
-                  label: 'Quiz',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.insights_outlined),
-                  selectedIcon: Icon(Icons.insights_rounded),
-                  label: 'Progress',
-                ),
-              ],
+              items: _navItems,
+              onSelected: (index) => setState(() => _selectedIndex = index),
             ),
           ),
         );

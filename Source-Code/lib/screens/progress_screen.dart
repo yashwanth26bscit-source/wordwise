@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../models/vocab_word.dart';
 import '../providers/wordwise_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
+import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
 
 class ProgressScreen extends StatelessWidget {
@@ -42,154 +44,193 @@ class ProgressScreen extends StatelessWidget {
     final progress = controller.progress;
 
     return SafeArea(
+      bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
         children: [
-          Text(
-            'Progress',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.5,
+          FadeSlideIn(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Progress',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5,
+                      ),
                 ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Level ${progress.level}  •  ${TextUtils.levelTitle(progress.level)}',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: 4),
+                Text(
+                  'Level ${progress.level}  •  ${TextUtils.levelTitle(progress.level)}',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
+              ],
+            ),
           ),
           const SizedBox(height: 18),
 
-          // XP Card
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
+          // Gradient XP Banner Card
+          FadeSlideIn(
+            delayMs: 60,
+            child: Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: AppColors.violetGradient,
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.violet.withValues(alpha: 0.28),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.workspace_premium_rounded, color: scheme.primary),
+                      const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 26),
                       const SizedBox(width: 8),
                       Text(
                         '${progress.xp} total XP',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                       const Spacer(),
                       Text(
                         '${progress.xpIntoCurrentLevel}/${AppConstants.xpPerLevel} to Lv.${progress.level + 1}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: progress.levelProgress,
-                      minHeight: 8,
-                    ),
+                  const SizedBox(height: 14),
+                  AnimatedProgressBar(
+                    value: progress.levelProgress,
+                    height: 9,
+                    color: Colors.white,
+                    backgroundColor: Colors.white.withValues(alpha: 0.24),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  icon: Icons.local_fire_department_rounded,
-                  label: 'Streak',
-                  value: '${progress.streakDays} days',
-                  accentColor: scheme.tertiary,
+          FadeSlideIn(
+            delayMs: 110,
+            child: Row(
+              children: [
+                Expanded(
+                  child: StatTile(
+                    icon: Icons.local_fire_department_rounded,
+                    label: 'Streak',
+                    value: '${progress.streakDays} days',
+                    accentColor: AppColors.amber,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: StatTile(
-                  icon: Icons.insights_rounded,
-                  label: 'Avg Quiz',
-                  value: '${(progress.averageQuizAccuracy * 100).round()}%',
-                  accentColor: scheme.secondary,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatTile(
+                    icon: Icons.insights_rounded,
+                    label: 'Avg Quiz',
+                    value: '${(progress.averageQuizAccuracy * 100).round()}%',
+                    accentColor: AppColors.teal,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  icon: Icons.menu_book_rounded,
-                  label: 'Words',
-                  value: '${progress.learnedWordIds.length}/${controller.words.length}',
-                  accentColor: scheme.primary,
+          FadeSlideIn(
+            delayMs: 150,
+            child: Row(
+              children: [
+                Expanded(
+                  child: StatTile(
+                    icon: Icons.menu_book_rounded,
+                    label: 'Words',
+                    value: '${progress.learnedWordIds.length}/${controller.words.length}',
+                    accentColor: AppColors.indigo,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: StatTile(
-                  icon: Icons.compare_arrows_rounded,
-                  label: 'Pairs',
-                  value: '${progress.masteredPairIds.length}/${controller.pairs.length}',
-                  accentColor: const Color(0xFF0D9488),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatTile(
+                    icon: Icons.compare_arrows_rounded,
+                    label: 'Pairs',
+                    value: '${progress.masteredPairIds.length}/${controller.pairs.length}',
+                    accentColor: AppColors.cyan,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
 
           const SizedBox(height: 22),
-          Text(
-            'Category mastery',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          FadeSlideIn(
+            delayMs: 190,
+            child: Text(
+              'Category mastery',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
           ),
           const SizedBox(height: 10),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: WordCategory.values.map((category) {
-                  final mastery = controller.categoryMastery(category);
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              category.label,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                            const Spacer(),
-                            Text(
-                              '${(mastery * 100).round()}%',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 5),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: LinearProgressIndicator(value: mastery, minHeight: 6),
-                        ),
-                      ],
-                    ),
-                  );
-                }).toList(),
+          FadeSlideIn(
+            delayMs: 220,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  children: WordCategory.values.map((category) {
+                    final mastery = controller.categoryMastery(category);
+                    final barColor = switch (category) {
+                      WordCategory.academic => AppColors.indigo,
+                      WordCategory.everyday => AppColors.teal,
+                      WordCategory.business => AppColors.cyan,
+                      WordCategory.literary => AppColors.violet,
+                      WordCategory.communication => AppColors.amber,
+                    };
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                category.label,
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '${(mastery * 100).round()}%',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: barColor,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          AnimatedProgressBar(value: mastery, height: 7, color: barColor),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
               ),
             ),
           ),
@@ -218,13 +259,13 @@ class ProgressScreen extends StatelessWidget {
                 children: progress.quizHistory.take(5).map((result) {
                   return ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: scheme.primaryContainer,
+                      backgroundColor: AppColors.indigo.withValues(alpha: 0.14),
                       child: Text(
                         '${result.percentage}%',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: scheme.onPrimaryContainer,
+                          color: AppColors.indigo,
                         ),
                       ),
                     ),
@@ -234,8 +275,8 @@ class ProgressScreen extends StatelessWidget {
                     ),
                     trailing: Text(
                       '+${result.xpEarned} XP',
-                      style: TextStyle(
-                        color: scheme.secondary,
+                      style: const TextStyle(
+                        color: AppColors.teal,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -252,7 +293,7 @@ class ProgressScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -262,7 +303,7 @@ class ProgressScreen extends StatelessWidget {
                       const Spacer(),
                       Text(
                         '${progress.dailyGoal} items/day',
-                        style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: AppColors.indigo, fontWeight: FontWeight.w800),
                       ),
                     ],
                   ),
