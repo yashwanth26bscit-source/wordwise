@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8838175] - 2026-12-31 11:09:30 IST
+
+- **Progression**: `2853adc` --> `b8d058b` --> `8838175`
+- **Old Commit Hash**: `2853adc`
+- **New Commit Hash**: `8838175`
+- **Timestamp (IST)**: `2026-12-31 11:09:30 IST`
+- **Commit Message**: `feat(auth): implement email and password registration and login service`
+
+### Progression Summary
+Added `AuthService` with offline-first account registration and login backed by `SharedPreferences`, using per-user random salts and multi-round salted password hashes.
+Enforced duplicate email rejection on registration and verified email existence and password match on login with clear user-friendly errors.
+Updated `WelcomeScreen`'s modal bottom sheet with **Log In / Register** switch, confirm-password validation, and an inline authentication error banner.
+Added `auth_service_test.dart` and expanded `widget_test.dart`; verified with `flutter analyze` (0 issues) and `flutter test` (9/9 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was recorded after `10:46:35`, so it still captures the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 5 request for email and password login and registration authentication.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [2853adc] - 2026-12-31 11:07:00 IST
 
 - **Progression**: `71b3ecf` --> `e2fcc53` --> `2853adc`
