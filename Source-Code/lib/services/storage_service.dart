@@ -33,6 +33,7 @@ class StorageService {
       bookmarkedWordIds: (prefs.getStringList(AppConstants.keyBookmarkedWords) ?? const []).toSet(),
       masteredPairIds: (prefs.getStringList(AppConstants.keyMasteredPairs) ?? const []).toSet(),
       bookmarkedPairIds: (prefs.getStringList(AppConstants.keyBookmarkedPairs) ?? const []).toSet(),
+      recentlyStudiedWordIds: prefs.getStringList(AppConstants.keyRecentlyStudied) ?? const [],
       xp: prefs.getInt(AppConstants.keyXp) ?? 0,
       streakDays: prefs.getInt(AppConstants.keyStreak) ?? 0,
       lastStudyDate: prefs.getString(AppConstants.keyLastStudyDate),
@@ -49,6 +50,10 @@ class StorageService {
     await prefs.setStringList(AppConstants.keyBookmarkedWords, progress.bookmarkedWordIds.toList());
     await prefs.setStringList(AppConstants.keyMasteredPairs, progress.masteredPairIds.toList());
     await prefs.setStringList(AppConstants.keyBookmarkedPairs, progress.bookmarkedPairIds.toList());
+    await prefs.setStringList(
+      AppConstants.keyRecentlyStudied,
+      progress.recentlyStudiedWordIds.take(12).toList(),
+    );
     await prefs.setInt(AppConstants.keyXp, progress.xp);
     await prefs.setInt(AppConstants.keyStreak, progress.streakDays);
     if (progress.lastStudyDate != null) {
@@ -107,6 +112,7 @@ class StorageService {
     await prefs.remove(AppConstants.keyBookmarkedWords);
     await prefs.remove(AppConstants.keyMasteredPairs);
     await prefs.remove(AppConstants.keyBookmarkedPairs);
+    await prefs.remove(AppConstants.keyRecentlyStudied);
     await prefs.remove(AppConstants.keyXp);
     await prefs.remove(AppConstants.keyStreak);
     await prefs.remove(AppConstants.keyLastStudyDate);

@@ -53,6 +53,27 @@ class WordWiseController extends ChangeNotifier {
     return words[daySeed % words.length];
   }
 
+  /// Deterministic list of 5 daily words for the Home Dashboard carousel.
+  List<VocabWord> get dailyWords {
+    if (words.isEmpty) return const [];
+    final now = DateTime.now();
+    final daySeed = now.year * 372 + now.month * 31 + now.day;
+    final count = words.length < 5 ? words.length : 5;
+    return List.generate(
+      count,
+      (i) => words[(daySeed + i * 3) % words.length],
+    );
+  }
+
+  /// Most recently studied vocabulary words (most recent first).
+  List<VocabWord> get recentlyStudiedWords {
+    final map = {for (final w in words) w.id: w};
+    return _progress.recentlyStudiedWordIds
+        .map((id) => map[id])
+        .whereType<VocabWord>()
+        .toList(growable: false);
+  }
+
   /// Deterministic featured confused pair based on calendar day.
   ConfusedPair get pairOfTheDay {
     final now = DateTime.now();
@@ -136,9 +157,14 @@ class WordWiseController extends ChangeNotifier {
     final adding = !learned.contains(wordId);
     if (adding) {
       learned.add(wordId);
+      final recent = [
+        wordId,
+        ..._progress.recentlyStudiedWordIds.where((id) => id != wordId),
+      ].take(12).toList();
       _progress = _recordStudyAction(
         _progress.copyWith(
           learnedWordIds: learned,
+          recentlyStudiedWordIds: recent,
           xp: _progress.xp + AppConstants.xpLearnWord,
         ),
       );
@@ -146,6 +172,16 @@ class WordWiseController extends ChangeNotifier {
       learned.remove(wordId);
       _progress = _progress.copyWith(learnedWordIds: learned);
     }
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> markWordViewed(String wordId) async {
+    final recent = [
+      wordId,
+      ..._progress.recentlyStudiedWordIds.where((id) => id != wordId),
+    ].take(12).toList();
+    _progress = _progress.copyWith(recentlyStudiedWordIds: recent);
     notifyListeners();
     await _storage.saveProgress(_progress);
   }

@@ -7,6 +7,7 @@ class UserProgress {
     this.bookmarkedWordIds = const {},
     this.masteredPairIds = const {},
     this.bookmarkedPairIds = const {},
+    this.recentlyStudiedWordIds = const [],
     this.xp = 0,
     this.streakDays = 0,
     this.lastStudyDate,
@@ -19,6 +20,7 @@ class UserProgress {
   final Set<String> bookmarkedWordIds;
   final Set<String> masteredPairIds;
   final Set<String> bookmarkedPairIds;
+  final List<String> recentlyStudiedWordIds;
   final int xp;
   final int streakDays;
   final String? lastStudyDate;
@@ -50,6 +52,7 @@ class UserProgress {
     Set<String>? bookmarkedWordIds,
     Set<String>? masteredPairIds,
     Set<String>? bookmarkedPairIds,
+    List<String>? recentlyStudiedWordIds,
     int? xp,
     int? streakDays,
     String? lastStudyDate,
@@ -62,6 +65,7 @@ class UserProgress {
       bookmarkedWordIds: bookmarkedWordIds ?? this.bookmarkedWordIds,
       masteredPairIds: masteredPairIds ?? this.masteredPairIds,
       bookmarkedPairIds: bookmarkedPairIds ?? this.bookmarkedPairIds,
+      recentlyStudiedWordIds: recentlyStudiedWordIds ?? this.recentlyStudiedWordIds,
       xp: xp ?? this.xp,
       streakDays: streakDays ?? this.streakDays,
       lastStudyDate: lastStudyDate ?? this.lastStudyDate,

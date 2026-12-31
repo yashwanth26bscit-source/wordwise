@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wordwise/app.dart';
 import 'package:wordwise/providers/wordwise_controller.dart';
@@ -87,6 +88,25 @@ void main() {
     expect(find.text('Confused'), findsOneWidget);
     expect(find.text('Quiz'), findsOneWidget);
     expect(find.text('Progress'), findsOneWidget);
+  });
+
+  testWidgets('Home dashboard displays daily words and updates recently studied', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Daily words'), 200, scrollable: scrollable);
+    expect(find.text('Daily words'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Recently studied'), 200, scrollable: scrollable);
+    expect(find.text('Recently studied'), findsOneWidget);
+
+    await controller.markWordViewed(controller.dailyWords.first.id);
+    await tester.pumpAndSettle();
+    expect(controller.recentlyStudiedWords, isNotEmpty);
   });
 
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {

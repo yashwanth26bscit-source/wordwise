@@ -42,6 +42,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
   }
 
   void _showWordDetails(VocabWord word) {
+    widget.controller.markWordViewed(word.id);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
