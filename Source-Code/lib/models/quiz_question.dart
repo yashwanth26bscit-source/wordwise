@@ -1,7 +1,8 @@
 enum QuizMode {
   mixed('Mixed Challenge'),
   vocabulary('Vocabulary'),
-  confused('Confused Words');
+  confused('Confused Words'),
+  grammar('Grammar');
 
   const QuizMode(this.label);
   final String label;
@@ -11,6 +12,7 @@ enum QuizQuestionType {
   definition,
   synonym,
   confusedFillBlank,
+  grammarRule,
 }
 
 class QuizQuestion {

@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import '../data/grammar_data.dart';
 import '../models/confused_pair.dart';
+import '../models/grammar_rule.dart';
 import '../models/quiz_question.dart';
 import '../models/vocab_word.dart';
 
@@ -13,6 +15,7 @@ class QuizGenerator {
     required QuizMode mode,
     required List<VocabWord> words,
     required List<ConfusedPair> pairs,
+    List<GrammarRule> grammarRules = kGrammarRules,
     int count = 8,
   }) {
     final questions = <QuizQuestion>[];
@@ -33,6 +36,13 @@ class QuizGenerator {
       final shuffledPairs = List<ConfusedPair>.from(pairs)..shuffle(_random);
       for (final pair in shuffledPairs) {
         questions.add(_buildConfusedQuestion(pair));
+      }
+    }
+
+    if (mode == QuizMode.grammar || mode == QuizMode.mixed) {
+      final shuffledRules = List<GrammarRule>.from(grammarRules)..shuffle(_random);
+      for (final rule in shuffledRules) {
+        questions.add(_buildGrammarQuestion(rule, grammarRules));
       }
     }
 
@@ -97,6 +107,29 @@ class QuizGenerator {
       options: options,
       correctAnswer: pair.quickCheckAnswer,
       explanation: '${pair.quickCheckExplanation} Tip: ${pair.memoryTrick}',
+    );
+  }
+
+  QuizQuestion _buildGrammarQuestion(GrammarRule rule, List<GrammarRule> pool) {
+    final distractors = pool
+        .where((r) => r.id != rule.id)
+        .map((r) => r.incorrectExample)
+        .toList()
+      ..shuffle(_random);
+    final options = <String>[
+      rule.correctExample,
+      rule.incorrectExample,
+      ...distractors.take(2),
+    ]..shuffle(_random);
+
+    return QuizQuestion(
+      id: 'gr_${rule.id}',
+      type: QuizQuestionType.grammarRule,
+      prompt: 'Which sentence follows "${rule.title}" correctly?',
+      subtitle: 'Grammar • ${rule.topic}',
+      options: options,
+      correctAnswer: rule.correctExample,
+      explanation: '${rule.simpleRule} Tip: ${rule.quickTip}',
     );
   }
 }

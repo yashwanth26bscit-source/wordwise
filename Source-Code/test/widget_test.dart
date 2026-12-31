@@ -198,6 +198,42 @@ void main() {
     expect(find.text('Subject–Verb Agreement'), findsOneWidget);
   });
 
+  testWidgets('Quiz Arena runs a 5-question multiple-choice quiz and shows answer review', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Quiz'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quiz Arena'), findsOneWidget);
+    expect(find.text('Grammar Essentials'), findsOneWidget);
+
+    // Select 5 questions and start Vocabulary Drill
+    await tester.tap(find.text('5 Qs'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Vocabulary Drill'));
+    await tester.pumpAndSettle();
+
+    // Answer all 5 multiple-choice questions
+    for (var i = 0; i < 5; i++) {
+      expect(find.text('${i + 1}/5'), findsOneWidget);
+      await tester.tap(find.text('A'));
+      await tester.pumpAndSettle();
+
+      final buttonLabel = i < 4 ? 'Next question' : 'See results';
+      await tester.tap(find.text(buttonLabel));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Answer review'), findsOneWidget);
+    expect(find.text('Play again'), findsOneWidget);
+    expect(controller.progress.quizHistory.length, 1);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

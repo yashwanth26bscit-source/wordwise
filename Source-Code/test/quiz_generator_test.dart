@@ -38,6 +38,21 @@ void main() {
         isTrue,
       );
     });
+
+    test('generates 4-option multiple-choice grammar questions in grammar mode', () {
+      final questions = generator.generate(
+        mode: QuizMode.grammar,
+        words: kVocabWords,
+        pairs: kConfusedPairs,
+        count: 5,
+      );
+      expect(questions.length, 5);
+      for (final q in questions) {
+        expect(q.type, QuizQuestionType.grammarRule);
+        expect(q.options.length, 4);
+        expect(q.options.contains(q.correctAnswer), isTrue);
+      }
+    });
   });
 
   group('TextUtils', () {

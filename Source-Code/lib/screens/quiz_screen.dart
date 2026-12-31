@@ -5,6 +5,18 @@ import '../providers/wordwise_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_widgets.dart';
 
+class _AnsweredRecord {
+  const _AnsweredRecord({
+    required this.question,
+    required this.selectedAnswer,
+  });
+
+  final QuizQuestion question;
+  final String selectedAnswer;
+
+  bool get isCorrect => selectedAnswer == question.correctAnswer;
+}
+
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key, required this.controller});
 
@@ -16,7 +28,9 @@ class QuizScreen extends StatefulWidget {
 
 class _QuizScreenState extends State<QuizScreen> {
   QuizMode _selectedMode = QuizMode.mixed;
+  int _questionCount = 8;
   List<QuizQuestion>? _questions;
+  final List<_AnsweredRecord> _answers = [];
   int _currentIndex = 0;
   int _correctCount = 0;
   String? _selectedOption;
@@ -25,7 +39,8 @@ class _QuizScreenState extends State<QuizScreen> {
   void _startQuiz(QuizMode mode) {
     setState(() {
       _selectedMode = mode;
-      _questions = widget.controller.createQuiz(mode, count: 8);
+      _questions = widget.controller.createQuiz(mode, count: _questionCount);
+      _answers.clear();
       _currentIndex = 0;
       _correctCount = 0;
       _selectedOption = null;
@@ -39,6 +54,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final correct = option == question.correctAnswer;
     setState(() {
       _selectedOption = option;
+      _answers.add(_AnsweredRecord(question: question, selectedAnswer: option));
       if (correct) _correctCount++;
     });
   }
@@ -68,6 +84,7 @@ class _QuizScreenState extends State<QuizScreen> {
   void _exitQuiz() {
     setState(() {
       _questions = null;
+      _answers.clear();
       _completedResult = null;
       _selectedOption = null;
     });
@@ -91,14 +108,14 @@ class _QuizScreenState extends State<QuizScreen> {
         mode: QuizMode.mixed,
         icon: Icons.auto_awesome_rounded,
         title: 'Mixed Challenge',
-        subtitle: 'Definitions, synonyms, and tricky word pairs together.',
+        subtitle: 'Vocabulary, synonyms, confused pairs & grammar together.',
         gradient: AppColors.heroGradient,
       ),
       (
         mode: QuizMode.vocabulary,
         icon: Icons.menu_book_rounded,
         title: 'Vocabulary Drill',
-        subtitle: 'Test meanings and synonyms across curated English words.',
+        subtitle: 'Multiple-choice meanings and synonyms across curated words.',
         gradient: AppColors.tealGradient,
       ),
       (
@@ -107,6 +124,13 @@ class _QuizScreenState extends State<QuizScreen> {
         title: 'Confused Words Check',
         subtitle: 'Pick the right word in real sentences (affect vs. effect).',
         gradient: AppColors.amberGradient,
+      ),
+      (
+        mode: QuizMode.grammar,
+        icon: Icons.spellcheck_rounded,
+        title: 'Grammar Essentials',
+        subtitle: 'Spot the grammatically accurate sentence across core rules.',
+        gradient: AppColors.violetGradient,
       ),
     ];
 
@@ -128,7 +152,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Short 8-question sessions with instant explanations and XP.',
+                  'Multiple-choice drills with instant explanations, review, and XP.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -136,10 +160,43 @@ class _QuizScreenState extends State<QuizScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
+
+          // Quiz length selector
+          FadeSlideIn(
+            delayMs: 40,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    Text(
+                      'Questions',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    const Spacer(),
+                    Wrap(
+                      spacing: 8,
+                      children: [5, 8, 12].map((count) {
+                        return ChoiceChip(
+                          label: Text('$count Qs'),
+                          selected: _questionCount == count,
+                          onSelected: (_) => setState(() => _questionCount = count),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
           for (int i = 0; i < modes.length; i++) ...[
             FadeSlideIn(
-              delayMs: 80 + i * 70,
+              delayMs: 80 + i * 60,
               child: ScaleTap(
                 onTap: () => _startQuiz(modes[i].mode),
                 child: Container(
@@ -230,7 +287,23 @@ class _QuizScreenState extends State<QuizScreen> {
                     color: AppColors.indigo,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.teal.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '$_correctCount/${_currentIndex + (answered ? 1 : 0)}',
+                    style: const TextStyle(
+                      color: AppColors.teal,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Text(
                   '${_currentIndex + 1}/${questions.length}',
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -276,13 +349,14 @@ class _QuizScreenState extends State<QuizScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    for (final option in question.options) ...[
+                    for (int i = 0; i < question.options.length; i++) ...[
                       _OptionButton(
-                        label: option,
+                        letter: String.fromCharCode(65 + i),
+                        label: question.options[i],
                         answered: answered,
-                        isSelected: _selectedOption == option,
-                        isCorrect: option == question.correctAnswer,
-                        onTap: () => _selectOption(option),
+                        isSelected: _selectedOption == question.options[i],
+                        isCorrect: question.options[i] == question.correctAnswer,
+                        onTap: () => _selectOption(question.options[i]),
                       ),
                       const SizedBox(height: 10),
                     ],
@@ -346,17 +420,16 @@ class _QuizScreenState extends State<QuizScreen> {
 
     return SafeArea(
       bottom: false,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 28, 28, 110),
-          child: FadeSlideIn(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
+        children: [
+          FadeSlideIn(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 AnimatedProgressRing(
                   progress: result.accuracy,
                   color: ringColor,
-                  size: 120,
+                  size: 112,
                   strokeWidth: 10,
                   center: Text(
                     '${result.percentage}%',
@@ -366,21 +439,21 @@ class _QuizScreenState extends State<QuizScreen> {
                         ),
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 18),
                 Text(
                   greatScore ? 'Awesome work!' : 'Good practice!',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w900,
                       ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
                   'You scored ${result.correct} out of ${result.total}',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                   decoration: BoxDecoration(
@@ -402,27 +475,102 @@ class _QuizScreenState extends State<QuizScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 28),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => _startQuiz(_selectedMode),
-                    icon: const Icon(Icons.replay_rounded),
-                    label: const Text('Try another round'),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: _exitQuiz,
-                    child: const Text('Choose another mode'),
-                  ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _exitQuiz,
+                        child: const Text('Modes'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton.icon(
+                        onPressed: () => _startQuiz(_selectedMode),
+                        icon: const Icon(Icons.replay_rounded),
+                        label: const Text('Play again'),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-        ),
+          const SizedBox(height: 24),
+          Text(
+            'Answer review',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: 10),
+          for (int i = 0; i < _answers.length; i++) ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          _answers[i].isCorrect
+                              ? Icons.check_circle_rounded
+                              : Icons.cancel_rounded,
+                          color: _answers[i].isCorrect ? AppColors.teal : scheme.error,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Question ${i + 1}',
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _answers[i].question.prompt,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Your answer: ${_answers[i].selectedAnswer}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: _answers[i].isCorrect ? AppColors.teal : scheme.error,
+                      ),
+                    ),
+                    if (!_answers[i].isCorrect)
+                      Text(
+                        'Correct answer: ${_answers[i].question.correctAnswer}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.teal,
+                        ),
+                      ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _answers[i].question.explanation,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            height: 1.35,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ],
       ),
     );
   }
@@ -430,6 +578,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
 class _OptionButton extends StatelessWidget {
   const _OptionButton({
+    required this.letter,
     required this.label,
     required this.answered,
     required this.isSelected,
@@ -437,6 +586,7 @@ class _OptionButton extends StatelessWidget {
     required this.onTap,
   });
 
+  final String letter;
   final String label;
   final bool answered;
   final bool isSelected;
@@ -469,7 +619,7 @@ class _OptionButton extends StatelessWidget {
       onTap: answered ? null : onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(18),
@@ -477,6 +627,25 @@ class _OptionButton extends StatelessWidget {
         ),
         child: Row(
           children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Center(
+                child: Text(
+                  letter,
+                  style: TextStyle(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,

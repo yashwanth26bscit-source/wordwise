@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../data/confused_data.dart';
+import '../data/grammar_data.dart';
 import '../data/vocab_data.dart';
 import '../models/confused_pair.dart';
 import '../models/quiz_question.dart';
@@ -234,6 +235,7 @@ class WordWiseController extends ChangeNotifier {
       mode: mode,
       words: words,
       pairs: pairs,
+      grammarRules: kGrammarRules,
       count: count,
     );
   }
