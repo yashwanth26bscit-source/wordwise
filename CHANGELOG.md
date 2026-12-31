@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bb325d6] - 2026-12-31 12:07:00 IST
+
+- **Progression**: `5e17865` --> `afda13a` --> `bb325d6`
+- **Old Commit Hash**: `5e17865`
+- **New Commit Hash**: `bb325d6`
+- **Timestamp (IST)**: `2026-12-31 12:07:00 IST`
+- **Commit Message**: `feat(progress): add overall learning ring, word breakdown, and quiz score stats`
+
+### Progression Summary
+Added `totalQuizzesTaken`, `bestQuizPercentage`, `totalQuizCorrect`, and `totalQuizQuestions` summary getters to `UserProgress`.
+Upgraded `ProgressScreen` with an **Overall Learning Progress** card featuring an animated mastery ring and **Total Words / Learned / Remaining** pills.
+Added a **Quiz scores & history** summary row displaying **Quizzes**, **Best Score**, and **Avg Score** above recent quiz results.
+Added a widget test verifying total words, learned breakdown, and quiz score stats; verified with `flutter analyze` (0 issues) and `flutter test` (20/20 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 15 request to display learning progress including total words, learned count, and quiz scores.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [5e17865] - 2026-12-31 12:03:00 IST
 
 - **Progression**: `24dfb54` --> `2f01eac` --> `5e17865`
