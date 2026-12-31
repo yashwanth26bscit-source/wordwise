@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5836dab] - 2026-12-31 12:56:40 IST
+
+- **Progression**: `c92a7d1` --> `c51cbd5` --> `5836dab`
+- **Old Commit Hash**: `c92a7d1`
+- **New Commit Hash**: `5836dab`
+- **Timestamp (IST)**: `2026-12-31 12:56:40 IST`
+- **Commit Message**: `feat(nav): streamline bottom navigation to Home, Explore, and Practice hubs`
+
+### Progression Summary
+Streamlined `FloatingNavBar` and `AppRoutes` from 5 tabs to 3 focused tabs: **Home**, **Explore**, and **Practice**.
+Created `ExploreScreen` (segmented switcher for **Words**, **Confused**, and **Topics** linking to Word Search, Daily Vocabulary, Categories & Grammar, Difficulty Levels, and Favourite Words).
+Created `PracticeHubScreen` (segmented switcher for **Quiz**, **Lab**, and **Progress**, plus a **3D Flashcards** shortcut button) and made `_FillInBlankActivity` scrollable to avoid overflow inside the hub.
+Updated all widget tests for the new 3-tab structure; verified with `flutter analyze` (0 issues) and `flutter test` (all 28 tests passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 23 request for bottom navigation with Home, Explore, and Practice.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [c92a7d1] - 2026-12-31 12:51:45 IST
 
 - **Progression**: `052c95f` --> `c67d7a4` --> `c92a7d1`
