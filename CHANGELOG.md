@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b8b543f] - 2026-12-31 13:22:30 IST
+
+- **Progression**: `5836dab` --> `6095e29` --> `b8b543f`
+- **Old Commit Hash**: `5836dab`
+- **New Commit Hash**: `b8b543f`
+- **Timestamp (IST)**: `2026-12-31 13:22:30 IST`
+- **Commit Message**: `docs(readme): finalize WordWise documentation and release APK details`
+
+### Progression Summary
+Replaced the template `README.md` with complete **WordWise** documentation covering features, Material 3 UI, authentication, Supabase setup, project structure, and verification results.
+Verified the final application with `flutter analyze` (0 issues) and `flutter test` (28/28 unit and widget tests passing).
+Compiled the release Android APK via `flutter build apk --release` and copied it to `apk/wordwise-1.0.0.apk` (51.4 MB / 53,848,595 bytes).
+The `.apk` binary remains untracked outside Git history per repository guidelines.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains session logs recorded on `2026-12-31` (`10-43-54`, `11-00-01`, `12-00-32`, `13-00-54`).
+The earlier log (`2026-12-31__10-43-54.log`, 369 bytes) captures the initial WordWise prompts and UI direction.
+This final commit documents the completed WordWise application and its release APK output.
+No raw keylogger log files or `.apk` binaries were staged or committed.
+
+---
+
 ## [5836dab] - 2026-12-31 12:56:40 IST
 
 - **Progression**: `c92a7d1` --> `c51cbd5` --> `5836dab`
