@@ -9,6 +9,7 @@ import '../utils/text_utils.dart';
 import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
 import '../widgets/wordwise_logo.dart';
+import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
 import 'word_detail_screen.dart';
 import 'word_search_screen.dart';
@@ -693,9 +694,16 @@ class HomeScreen extends StatelessWidget {
                       child: _CompactShortcutCard(
                         icon: Icons.bookmark_rounded,
                         color: AppColors.coral,
-                        title: 'Saved Words',
-                        subtitle: '${controller.bookmarkedWords.length} bookmarked',
-                        onTap: () => onNavigateTab(AppRoutes.tabWords),
+                        title: 'Favourites',
+                        subtitle:
+                            '${controller.bookmarkedWords.length + controller.bookmarkedPairs.length} saved',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => FavouritesScreen(controller: controller),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],

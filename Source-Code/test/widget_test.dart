@@ -154,6 +154,27 @@ void main() {
     expect(find.text('ANTONYMS'), findsOneWidget);
   });
 
+  testWidgets('Saving a favourite word displays it in Favourite Words screen', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+    final targetWord = controller.words.first;
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false, showWelcome: false));
+    await tester.pumpAndSettle();
+
+    // Bookmark the first word via controller and navigate to Favourites from Vocabulary
+    await controller.toggleWordBookmark(targetWord.id);
+    await tester.tap(find.text('Words'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Favourite Words'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Favourite Words'), findsOneWidget);
+    expect(find.text('1 saved item'), findsOneWidget);
+    expect(find.text(targetWord.word), findsOneWidget);
+  });
+
   testWidgets('Navigating between tabs renders Vocabulary, Confused, Quiz, and Progress', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();

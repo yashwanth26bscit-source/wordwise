@@ -4,6 +4,7 @@ import '../models/vocab_word.dart';
 import '../providers/wordwise_controller.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/word_card.dart';
+import 'favourites_screen.dart';
 import 'flashcards_screen.dart';
 import 'word_detail_screen.dart';
 import 'word_search_screen.dart';
@@ -90,6 +91,17 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Favourite Words',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FavouritesScreen(controller: widget.controller),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.bookmarks_outlined),
                     ),
                     IconButton(
                       tooltip: 'Full Word Search',

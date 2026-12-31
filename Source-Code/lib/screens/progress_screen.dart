@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
+import 'favourites_screen.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key, required this.controller});
@@ -215,6 +216,41 @@ class ProgressScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+
+          const SizedBox(height: 14),
+          FadeSlideIn(
+            delayMs: 170,
+            child: ScaleTap(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => FavouritesScreen(controller: controller),
+                  ),
+                );
+              },
+              child: Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: AppColors.amber.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.bookmark_rounded, color: AppColors.amber),
+                  ),
+                  title: const Text(
+                    'Favourite Words & Pairs',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: Text(
+                    '${controller.bookmarkedWords.length} words • ${controller.bookmarkedPairs.length} pairs saved',
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                ),
+              ),
             ),
           ),
 
