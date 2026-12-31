@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [47e1900] - 2026-12-31 11:48:00 IST
+
+- **Progression**: `9f26beb` --> `3f9a4f2` --> `47e1900`
+- **Old Commit Hash**: `9f26beb`
+- **New Commit Hash**: `47e1900`
+- **Timestamp (IST)**: `2026-12-31 11:48:00 IST`
+- **Commit Message**: `feat(quiz): add grammar MCQs, question count picker, and answer review`
+
+### Progression Summary
+Added `QuizMode.grammar` and `QuizQuestionType.grammarRule` to `QuizGenerator`, generating 4-option multiple-choice grammar questions from `kGrammarRules` and including them in `QuizMode.mixed`.
+Upgraded `QuizScreen` with a question-count selector (`5 Qs`, `8 Qs`, `12 Qs`), a **Grammar Essentials** mode card, A/B/C/D option badges, and a live score pill.
+Added a full **Answer review** list on the quiz summary screen showing each question, selected answer, correct answer, and explanation.
+Added unit and widget tests for grammar MCQs and end-to-end quiz flow; verified with `flutter analyze` (0 issues) and `flutter test` (16/16 passing).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__10-43-54.log` (369 bytes) remains the latest log file in `setup/keylogger/Windows/logs/`.
+No newer log file was generated after `10:46:35`, so it still reflects the earlier Prompt 1 and Prompt 2 entries.
+This commit implements the user's Prompt 11 request for a multiple-choice quiz system.
+No raw keylogger log files were staged or committed.
+
+---
+
 ## [9f26beb] - 2026-12-31 11:44:15 IST
 
 - **Progression**: `5e045a2` --> `e5faa9c` --> `9f26beb`
