@@ -6,14 +6,20 @@ import 'screens/confused_words_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/quiz_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/vocabulary_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/floating_nav_bar.dart';
 
 class WordWiseApp extends StatefulWidget {
-  const WordWiseApp({super.key, this.controller});
+  const WordWiseApp({
+    super.key,
+    this.controller,
+    this.showSplash = true,
+  });
 
   final WordWiseController? controller;
+  final bool showSplash;
 
   @override
   State<WordWiseApp> createState() => _WordWiseAppState();
@@ -22,6 +28,7 @@ class WordWiseApp extends StatefulWidget {
 class _WordWiseAppState extends State<WordWiseApp> {
   late final WordWiseController _controller;
   late final bool _ownsController;
+  late bool _showingSplash;
   int _selectedIndex = 0;
 
   static const List<NavItemData> _navItems = [
@@ -57,6 +64,7 @@ class _WordWiseAppState extends State<WordWiseApp> {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? WordWiseController();
+    _showingSplash = widget.showSplash;
     if (!_controller.isLoaded) {
       _controller.initialize();
     }
@@ -112,29 +120,40 @@ class _WordWiseAppState extends State<WordWiseApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _controller.themeMode,
-          home: Scaffold(
-            extendBody: true,
-            body: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, animation) {
-                final offset = Tween<Offset>(
-                  begin: const Offset(0, 0.03),
-                  end: Offset.zero,
-                ).animate(animation);
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(position: offset, child: child),
-                );
-              },
-              child: _buildActiveScreen(),
-            ),
-            bottomNavigationBar: FloatingNavBar(
-              selectedIndex: _selectedIndex,
-              items: _navItems,
-              onSelected: (index) => setState(() => _selectedIndex = index),
-            ),
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 380),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: _showingSplash
+                ? SplashScreen(
+                    key: const ValueKey('splash_screen'),
+                    onFinished: () => setState(() => _showingSplash = false),
+                  )
+                : Scaffold(
+                    key: const ValueKey('main_shell'),
+                    extendBody: true,
+                    body: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 260),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) {
+                        final offset = Tween<Offset>(
+                          begin: const Offset(0, 0.03),
+                          end: Offset.zero,
+                        ).animate(animation);
+                        return FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(position: offset, child: child),
+                        );
+                      },
+                      child: _buildActiveScreen(),
+                    ),
+                    bottomNavigationBar: FloatingNavBar(
+                      selectedIndex: _selectedIndex,
+                      items: _navItems,
+                      onSelected: (index) => setState(() => _selectedIndex = index),
+                    ),
+                  ),
           ),
         );
       },

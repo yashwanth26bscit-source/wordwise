@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 import '../widgets/animated_widgets.dart';
 import '../widgets/stat_tile.dart';
+import '../widgets/wordwise_logo.dart';
 import 'flashcards_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -57,22 +58,7 @@ class HomeScreen extends StatelessWidget {
             delayMs: 0,
             child: Row(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.heroGradient,
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.indigo.withValues(alpha: 0.30),
-                        blurRadius: 12,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(Icons.auto_stories_rounded, color: Colors.white, size: 22),
-                ),
+                const WordWiseLogo(size: 46),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

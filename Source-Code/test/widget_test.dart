@@ -10,11 +10,27 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  testWidgets('Splash screen displays logo and transitions to home on tap', (tester) async {
+    final controller = WordWiseController();
+    await controller.initialize();
+
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: true));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('WordWise'), findsOneWidget);
+    expect(find.text('Master English vocabulary & tricky word pairs'), findsOneWidget);
+
+    await tester.tap(find.text('WordWise'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('WORD OF THE DAY'), findsOneWidget);
+  });
+
   testWidgets('WordWise shell renders 5-tab navigation and home dashboard', (tester) async {
     final controller = WordWiseController();
     await controller.initialize();
 
-    await tester.pumpWidget(WordWiseApp(controller: controller));
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.text('WordWise'), findsOneWidget);
@@ -30,7 +46,7 @@ void main() {
     final controller = WordWiseController();
     await controller.initialize();
 
-    await tester.pumpWidget(WordWiseApp(controller: controller));
+    await tester.pumpWidget(WordWiseApp(controller: controller, showSplash: false));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Words'));
